@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsBrief ｜第一次值班</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f4ef;color:#193340;margin:0;font:19px/1.72 "Microsoft JhengHei",system-ui,sans-serif}
+main{margin:auto;max-width:990px;padding:22px clamp(14px,4vw,46px) 55px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{border-bottom:3px solid #193340;padding-bottom:10px}header b{font:bold 30px Georgia,serif}
+small,aside{font-size:16px;color:#485e69}h1{font-size:clamp(26px,4vw,37px);line-height:1.37;letter-spacing:-.04em;margin:14px 0}
+h2{font-size:22px;margin:0 0 5px}p{margin:8px 0 15px}b{color:#0f665c}
+nav{display:flex;gap:5px;margin:15px 0 22px;flex-wrap:wrap}
+button{border:1px solid #859a9a;background:white;border-radius:6px;color:#193340;padding:9px 15px;cursor:pointer;font:inherit}
+nav button{flex:1;min-width:110px;font-size:17px;padding:7px}
+button:hover{background:#e0efe9}button[aria-current=step],.go{background:#0b675e;color:white;border-color:#0b675e}
+button:disabled{opacity:.4;cursor:default}.go:hover{background:#115649}
+section{background:#fff;padding:clamp(15px,3vw,32px);border-radius:12px;border:1px solid #d3dbd9}
+.note{background:#eaf5f1;border-left:4px solid #0f7765;padding:12px 18px;margin:12px 0}
+.warn{background:#fff2da;border-color:#b5641b;color:#713706}
+details{border-top:1px solid #d0dcda;margin-top:20px;padding-top:13px}summary{cursor:pointer;font-weight:bold;color:#19567a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#152f40;color:#effafa;padding:15px;border-radius:8px;font:17px/1.6 Consolas,monospace}
+footer{margin-top:18px}a{color:#185c81}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.lane{background:#eef4fa;border:1px solid #a9bdce;border-radius:9px;text-align:center;padding:14px}
+.lane:nth-child(even){background:#e8f6ef;border-color:#8cbfae}
+.center{margin:10px 0;text-align:center;background:#193340;color:white;padding:11px;border-radius:8px}
+.arrow{text-align:center;font-size:23px;color:#175c6d}.lane strong{display:block;font-size:21px}
+input[type=range]{width:100%;accent-color:#08645d;height:30px}
+.item{display:grid;grid-template-columns:1fr 90px 56px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #dae3e0;font-size:17px}
+.bar{height:7px;background:#dbe3e6;border-radius:5px}.bar div{background:#097960;height:100%;border-radius:5px}.muted{color:#626e71}.muted .bar div{background:#8797a0}
+#choice button{margin:6px 6px 6px 0}output{font-weight:bold;color:#0f665c}
+@media(max-width:580px){body{font-size:18px}.grid{grid-template-columns:1fr}.line{display:block}.item{grid-template-columns:1fr 63px 44px;gap:5px;font-size:16px}.lane{padding:10px}footer button{padding:7px 10px}nav button{min-width:28%}header small{font-size:14px}}
+</style></head>
+<body><main>
+<header><b>NewsBrief</b><small>第一次值班　／　離線互動教材</small></header>
+<nav aria-label="選擇課程"></nav>
+<section>
+<small>01　·　情境練習，線索是假設情境</small>
+<h1>同業已經發快訊。你敢跟著寫嗎？</h1>
+<p>一位記者朋友告訴你，他經常要追上其他媒體。想像你坐在他旁邊，一邊接電話，一邊翻舊聞。編輯問：「這次有多大？上一次是什麼時候？」</p>
+<div class="note warn"><strong>群組剛傳來，還沒查證</strong><br>花蓮外海發生規模 6.5 地震，台北明顯搖晃。</div>
+<div class="note"><strong>你搜到的第一篇歷史報導</strong><br>2024 年 4 月 3 日　／　台灣發生 25 年來最強烈地震<br>文中記載規模 7.2。</div>
+<h2>現在怎麼回編輯？</h2>
+<div id="choice"><button>這次是 7.2</button><button>同業說 6.5，跟著寫</button><button>先查當次官方紀錄</button></div>
+<div role="status" id="reply"></div>
+<aside>今天的任務是把「同業在說什麼」「以前發生過什麼」「這次已確認什麼」分開。程式能幫你做前兩件，第三件需要採訪。</aside>
+</section>
+<section hidden>
+<small>02　·　白板架構圖</small>
+<h1>關掉程式，記者原本會開哪幾個視窗？</h1>
+<p>先看同業首頁，再翻資料庫，最後把待問的問題寫在筆記本。把這三個動作畫出來，就有了第一版系統。</p>
+<div class="center">公視與 BBC 中文訂閱標題 → 記者挑選一則線索</div>
+<div class="arrow">↓ 同一句話，做兩件事 ↓</div>
+<div class="grid"><div class="lane"><strong>翻以前的報導</strong>8,700 篇中文維基新聞<div class="arrow">↓</div>先選五篇，再比對內容<div class="arrow">↓</div><b>3 則原文，附日期與來源</b></div>
+<div class="lane"><strong>準備採訪問題</strong>這像哪類新聞？<div class="arrow">↓</div>災難事故、社會法治<div class="arrow">↓</div><b>7 項待查事項</b></div></div>
+<div class="center">由記者判斷哪些能用，留下回饋</div>
+<aside>數量來自地震案例。把查詢日設成 1900 年，舊報導變成 0 篇，清單還有 7 項。分類不會限制搜尋範圍。</aside>
+<details><summary>對照程式｜三行資料怎麼接起來？</summary>
+<pre>desks = self.classifier.top(lead)
+hits = self.retriever.search(lead, before=today, k=5)
+evidence = pick_evidence(lead, hits, self.embedder)</pre>
+<p>這是省略人工指定類別的教學節錄。先讀等號右邊，再替結果取左邊的名字。前兩行都讀 lead。第三行用 hits，沒拿 desks，所以找文章不用等分類答對。</p>
+<small>原始碼　newsbrief/pipeline.py · NewsBrief.run</small></details>
+</section>
+<section hidden>
+<small>03　·　動手篩選</small>
+<h1>明明請它找五篇，怎麼只剩三篇？</h1>
+<p>每篇有一個「意思多接近」的分數。先猜猜看，如果只接受和最高分差 0.05 以內的報導，還剩幾篇？</p>
+<div class="line"><label for="gap">最多可以差多少？ <output id="value"></output></label><button id="tight">試試 0.05</button><button id="default">回到 0.10</button></div>
+<input type="range" id="gap" min="0" max="0.20" step="0.01" value="0.10">
+<div id="scores"></div><p id="answer" class="note" role="status"></p>
+<aside>地震查詢實測，分數取到小數第四位。第一篇日期較新，時間加權讓它排到語意最像的文章之前。相似度不代表新聞為真的機率。</aside>
+<details><summary>對照 Python｜跟著第三篇走一遍</summary>
+<pre>threshold = max(0.47, max(scores) - gap)
+kept = []
+for score in scores:
+    if score >= threshold:
+        kept.append(score)</pre>
+<p>先在括號裡找最大值。[] 表示空清單。for 逐篇拿出分數，if 問它夠不夠高，縮排內的 append 只在合格時做。把滑桿放回 0.10，第三篇 0.6565 低於 0.6921，跳過它。</p>
+<small>上面用簡單迴圈解釋。真正的 retrieve.py 用 NumPy 同時判斷整排數字。</small></details>
+</section>
+<section hidden>
+<small>04　·　手算一題</small><h1>「準確率 54%」這句話，哪裡有問題？</h1>
+<p>假設編輯在一篇稿子的文末附了四篇舊報導。搜尋系統給你前十名，其中只有兩篇在編輯的清單上。</p>
+<div class="grid"><div class="lane"><strong>已知的四篇，找到幾篇？</strong>2 ÷ 4 ＝ 50%<br>召回率 Recall@10</div><div class="lane"><strong>交出十篇，幾篇在清單上？</strong>2 ÷ 10 ＝ 20%<br>依現有標註計算的精確率</div></div>
+<p>再做 235 題，每題各自相除，最後取平均。以下是實際平均召回率。請從上到下看，每次加一種方法，值得嗎？</p>
+<div id="methods"></div>
+<div class="note">和只看關鍵字相比，最後多找回約 11.80 個百分點。這些題目用完整標題，且編輯可能漏列好文章。這份成績無法證明記者省下多少時間。</div>
+<details><summary>為什麼分類另外報 72.02%？</summary><p>換了一道題。給程式 997 個標題，第一名類別有 718 次落在已知標籤中。718 ÷ 997 約等於 72.02%。它回答「清單選得對嗎」，和「找回幾篇文章」要分開看。</p><small>資料　results/gate-v1.json、results/classify.json</small></details>
+</section>
+<section hidden>
+<small>05　·　維運演練</small><h1>如果明天更新資料，記者怎麼知道沒拿錯版？</h1>
+<p>原本有 8,700 篇。換掉其中一篇，仍是 8,700 篇。只數篇數的檢查會通過，舊的數字向量卻可能指向另一篇報導。</p>
+<div class="center">離線打包　報導 ＋ BGE ＋ 向量 ＋ 分類器 ＋ 設定</div>
+<div class="arrow">↓</div>
+<div class="grid"><div class="lane"><strong>MLflow 留紀錄</strong>保存參數、成績、版本指紋；日後可以比較。</div><div class="lane"><strong>Kubernetes Job 把關</strong>校驗檔案並重播 235 題。失敗就不更新服務。</div></div>
+<div class="arrow">↓ 通過後才執行部署</div>
+<div class="grid"><div class="lane"><strong>Deployment 維持查詢</strong>載入已訓練的版本。服務準備好才接流量。</div><div class="lane"><strong>CronJob 更新標題</strong>每 15 分鐘讀訂閱源。失敗時留下上次成功的資料。</div></div>
+<p class="note">如果只有一位記者，單機就能用。加 Kubernetes 的練習目標是把定時更新、品質檢查與服務重啟分開管理。這張圖表示部署設計，並非叢集即時狀態。</p>
+</section>
+<section hidden>
+<small>06　·　面試演練</small><h1>關掉畫面，你能說出一個決定嗎？</h1>
+<p>給自己 90 秒。先講一位記者的兩難，接著指一個數字，最後說出它還沒證明什麼。</p>
+<details><summary>不用機器學習，第一版可以怎麼做？</summary><p>訂閱清單加關鍵字搜尋，再附一份共用查證表。用它作基準。只加語意向量的平均召回率為 43.14%，和字面搜尋接近，兩者合併才到 47.64%。</p></details>
+<details><summary>如何避免讀到未來的資料？</summary><p>排除查詢文章本身。另做更嚴格的實驗，只用前一天以前的文章計算字詞統計。223 題還有已知答案，關鍵字 39.73%，混合加時間 51.62%。題目分母改了，不能直接用兩組數字的差來量洩漏。</p></details>
+<details><summary>如果下一步接 Threads？</summary><p>先從記者提交公開連結試辦。標清發文者、發文時間、拍攝時間是否確認、是否可能是轉貼。未經核對的貼文留在線索區，不混進證據庫。先確認存取權限再談自動化。</p></details>
+<details><summary>怎麼證明幫到了記者？</summary><p>事先選出不同事件，隨機分配人工與工具兩種條件，計時到第一個可用且有日期的出處。請不知道分組的編輯檢查誤引。只有一位記者時，稱為先導試驗。</p></details>
+<p class="note">最後一題，試著自己答：如果記者快了 20 秒，卻更容易誤引舊聞，你會讓這一版上線嗎？先說你願意承擔的風險與判斷標準。</p>
+</section>
+<footer><button id="back">上一步</button><small id="count"></small><button class="go" id="next">下一步 →</button></footer>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const pages=[...document.querySelectorAll('section')]
+let current=0
+function openPage(i){
+ current=i
+ pages.forEach((node,n)=>{node.hidden=n!==i;document.querySelectorAll('nav button')[n].setAttribute('aria-current',n===i?'step':'false')})
+ get('back').disabled=i===0;get('next').textContent=i===5?'回到現場':'下一步 →'
+ get('count').textContent=(i+1)+' / 6';window.scrollTo(0,0)
+}
+;['現場','兩條路','篩新聞','算成績','防出錯','面試'].forEach((label,i)=>{
+ const btn=document.createElement('button');btn.textContent=(i+1)+' '+label;btn.onclick=()=>openPage(i);document.querySelector('nav').append(btn)
+})
+get('back').onclick=()=>openPage(current-1);get('next').onclick=()=>openPage((current+1)%6)
+document.querySelectorAll('#choice button').forEach((button,i)=>button.onclick=()=>{
+ get('reply').className=i===2?'note':'note warn'
+ get('reply').textContent=['先看日期。7.2 是 2024 年舊事件的數字。','同業報導可以當線索。多家媒體也可能都轉述同一個來源。','可以。先問主管機關當次事件的時間、位置與規模，舊報導只作背景。'][i]
+})
+const scores=[0.7292,0.7921,0.6565,0.6119,0.7109]
+function row(id,name,x,label,on){
+ const div=document.createElement('div');div.className=on?'item':'item muted'
+ div.innerHTML='<div><span></span><div class="bar"><div></div></div></div><span></span><b></b>'
+ const parts=div.querySelectorAll('span');parts[0].textContent=name;parts[1].textContent=x.toFixed(4)
+ div.querySelector('.bar div').style.width=(x*100)+'%';div.querySelector('b').textContent=label;get(id).append(div)
+}
+function update(){
+ const gap=Number(get('gap').value), threshold=Math.max(.47,Math.max(...scores)-gap)
+ get('value').textContent=gap.toFixed(2);get('scores').replaceChildren()
+ scores.forEach((x,i)=>row('scores',['台灣 25 年來最強烈地震','花蓮外海 6.5 級強震','宜蘭外海規模 5.2 地震','南桑威奇群島外海地震','花蓮規模 4.0 地震'][i],x,x>=threshold?'留':'略過',x>=threshold))
+ get('answer').textContent='最低分 '+threshold.toFixed(4)+'　／　留下 '+scores.filter(x=>x>=threshold).length+' 篇。容許差距越小，篩選越嚴。'
+}
+get('gap').oninput=update;get('tight').onclick=()=>{get('gap').value=.05;update()};get('default').onclick=()=>{get('gap').value=.1;update()}
+;[.420782,.431383,.476353,.538779].forEach((x,i)=>row('methods',['只看關鍵字 BM25','只看語意 BGE','兩種排名合併','合併再加時間'][i],x,'',true))
+update();openPage(0)
+</script></body></html>

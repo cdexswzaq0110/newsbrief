@@ -50,7 +50,8 @@ dd{margin:0}
 </head>
 <body>
 <main>
-<header><b>NewsBrief</b> 機器學習系統架構</header>
+<header><b>NewsBrief</b> 命令列與模型架構</header>
+<p><a href="first-shift.html">從記者現場開始，試著調搜尋門檻 →</a></p>
 <h1>一句地震線索，怎麼變成記者的背景資料？</h1>
 <p class="intro">沿著箭頭讀。甲回答「發稿前要查什麼」，乙回答「過去哪幾篇報導值得看」。</p>
 <section class="chart" aria-label="花蓮地震查詢實例">
@@ -92,7 +93,7 @@ dd{margin:0}
 <dt><code>k=5</code></dt><dd>先挑排名最高的 5 篇，再用相似度篩選。本例門檻約 0.6921。</dd>
 <dt><code>hits =</code></dt><dd>把右邊傳回來的結果命名為 hits。本例有 3 筆，接下來從這裡挑選句子。</dd>
 </dl>
-<p class="aside">原始碼位置 · newsbrief/pipeline.py 第 36 行，篩選在 newsbrief/retrieve.py 第 142–150 行。</p>
+<p class="aside">原始碼位置 · newsbrief/pipeline.py 第 40 行，篩選在 newsbrief/retrieve.py 第 160–168 行。</p>
 </details>
 <details>
 <summary>面試進階｜資料準備、模型、檢索與離線評估</summary>
@@ -196,8 +197,8 @@ dd{margin:0}
 </div>
 <div class="key">模型與索引 <span>共用編碼器 bge-small-zh-v1.5 · 512 維</span></div>
 <div class="two build">
-<div class="lane"><div class="node"><div class="h">啟動時訓練分類器</div><span class="detail">5,047 篇有標籤的標題<br>BGE 向量 → 一對其餘邏輯迴歸</span></div></div>
-<div class="lane"><div class="node"><div class="h">文章標題與內文</div><span class="detail">啟動時建立 BM25 索引<br>首次檢索時讀取或建立 vectors.npy · 8,700 × 512</span></div></div>
+<div class="lane"><div class="node"><div class="h">舊 CLI 啟動時訓練，網頁載入已訓練的分類器</div><span class="detail">5,047 篇有標籤的標題<br>BGE 向量 → 一對其餘邏輯迴歸</span></div></div>
+<div class="lane"><div class="node"><div class="h">文章標題與內文</div><span class="detail">啟動時建立 BM25 索引<br>首次檢索時讀取或建立向量快取 · 8,700 × 512</span></div></div>
 </div>
 <div class="key" style="margin-top:17px">線索推論 <span>pipeline.py · 本機命令列</span></div>
 <div class="merge"><div class="h">記者輸入一句線索</div><span class="detail">可指定類別與查詢日期</span></div>
