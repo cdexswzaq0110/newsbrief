@@ -100,6 +100,7 @@ def test_past_idf_matches_rebuilt_index():
 
 
 def test_feedback_and_privacy(tmp_path, monkeypatch):
+    monkeypatch.delenv("NEWS_AUTO_FEEDS", raising=False)
     def run(lead, today):
         return dict(lead=lead, request_id="a"*12, desks=[dict(name="科技")], points=[], articles=[], seconds=0.12)
     fake = SimpleNamespace(run=run, retriever=SimpleNamespace(articles=frame()))

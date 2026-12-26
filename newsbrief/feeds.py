@@ -69,7 +69,7 @@ def refresh(path=CACHE, download=fetch):
         try:
             entries = parse(name, download(url))
             data[name] = dict(items=entries, fetched=datetime.now(timezone.utc).isoformat(), failed=False)
-        except (ValueError, httpx.HTTPError, ElementTree.ParseError, OSError):
+        except (ValueError, httpx.HTTPError, ElementTree.ParseError, OSError, LookupError):
             data.setdefault(name, dict(items=[], fetched=None))["failed"] = True
     with NamedTemporaryFile(mode="w", dir=path.parent, delete=False, encoding="utf8") as out:
         json.dump(data, out, ensure_ascii=False)

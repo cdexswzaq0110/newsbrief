@@ -1,4 +1,6 @@
 """單一進程的本機編輯台。服務不接受下載網址，不保存查詢原文。"""
+import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -12,12 +14,21 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 
 from .config import RUNTIME
-from .feeds import read_cache, SOURCES
+from .feeds import read_cache, refresh, SOURCES
 from .pipeline import NewsBrief
 
 LOG = RUNTIME / "desk.duckdb"
 BUNDLE = Path(os.getenv("NEWS_BUNDLE", RUNTIME / "releases/v1"))
 lock = Lock()
+
+
+async def poll_feeds():
+    while True:
+        try:
+            await asyncio.to_thread(refresh)
+        except (OSError, ValueError):
+            logging.exception("無法更新線索快取")
+        await asyncio.sleep(900)
 
 
 @asynccontextmanager
@@ -28,7 +39,14 @@ async def lifespan(app):
         db.execute("""CREATE TABLE IF NOT EXISTS queries (
             id VARCHAR PRIMARY KEY, created TIMESTAMP DEFAULT now(), version VARCHAR,
             desk VARCHAR, latency_ms DOUBLE, similarity DOUBLE, n_points INT, action VARCHAR)""")
-    yield
+    # Kubernetes 的更新由 CronJob 負責，單機才選用此排程。
+    task = asyncio.create_task(poll_feeds()) if os.getenv("NEWS_AUTO_FEEDS") == "1" else None
+    try:
+        yield
+    finally:
+        if task:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
 app = FastAPI(title="NewsBrief", lifespan=lifespan)
