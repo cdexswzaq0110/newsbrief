@@ -96,7 +96,7 @@ for score in scores:
 <div class="grid"><div class="lane"><strong>MLflow 留紀錄</strong>保存參數、成績、版本指紋；日後可以比較。</div><div class="lane"><strong>Kubernetes Job 把關</strong>校驗檔案並重播 235 題。失敗就不更新服務。</div></div>
 <div class="arrow">↓ 通過後才執行部署</div>
 <div class="grid"><div class="lane"><strong>Deployment 維持查詢</strong>載入已訓練的版本。服務準備好才接流量。</div><div class="lane"><strong>CronJob 更新標題</strong>每 15 分鐘讀訂閱源。失敗時留下上次成功的資料。</div></div>
-<p class="note">如果只有一位記者，單機就能用。加 Kubernetes 的練習目標是把定時更新、品質檢查與服務重啟分開管理。這張圖表示部署設計，並非叢集即時狀態。</p>
+<p class="note">如果只有一位記者，單機就能用。Kubernetes 讓定時更新、品質檢查與服務重啟分開管理。本機演練中，換掉查詢服務後，兩筆測試紀錄都還在。這張圖是演練說明，並非即時狀態。</p>
 </section>
 <section hidden>
 <small>06　·　面試演練</small><h1>關掉畫面，你能說出一個決定嗎？</h1>
