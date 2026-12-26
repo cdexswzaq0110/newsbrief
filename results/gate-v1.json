@@ -1,0 +1,40 @@
+{
+  "version": "v1",
+  "snapshot": "6cfa7bbd7914a1f281ec5464de7f3132d7a8ecd9e7dc78f12718f0a0b646e72f",
+  "passed": true,
+  "environment": {
+    "torch": "2.4.0+cu118",
+    "numpy": "1.26.4",
+    "scikit-learn": "1.5.2",
+    "transformers": "4.57.6",
+    "duckdb": "2.0.1"
+  },
+  "python": "3.12.10",
+  "seed": 42,
+  "split": "2021-01-01",
+  "metrics": {
+    "bm25_recall10": 0.420782,
+    "bm25_mrr10": 0.442091,
+    "bm25_ndcg10": 0.376145,
+    "dense_recall10": 0.431383,
+    "dense_mrr10": 0.463548,
+    "dense_ndcg10": 0.383969,
+    "hybrid_recall10": 0.476353,
+    "hybrid_mrr10": 0.502817,
+    "hybrid_ndcg10": 0.420515,
+    "recency_recall10": 0.538779,
+    "recency_mrr10": 0.605973,
+    "recency_ndcg10": 0.499684,
+    "queries": 235,
+    "returned": 785,
+    "matches": 211,
+    "queries_with_match": 146,
+    "empty": 4,
+    "recall_delta": 0.118,
+    "ci_low": 0.0857,
+    "ci_high": 0.1539,
+    "prior_day_queries": 223,
+    "prior_day_bm25": 0.397284,
+    "prior_day_recency": 0.516161
+  }
+}

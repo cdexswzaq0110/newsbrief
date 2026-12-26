@@ -19,6 +19,8 @@ N, BATCH = 60, 10
 
 
 def main():
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print("輸出目錄", RESULTS)
     r = Retriever()
     verifier = Verifier(r.embedder)
     questions = [q for q in load_questions(r.articles) if q[2] >= TEST_FROM]

@@ -14,8 +14,8 @@ from newsbrief.retrieve import Embedder, Retriever, load_articles, rank, top_k
 K = 10
 
 
-def load_questions(articles):
-    with duckdb.connect(str(DB), read_only=True) as con:
+def load_questions(articles, path=DB):
+    with duckdb.connect(str(path), read_only=True) as con:
         rows = con.execute("""
             SELECT r.src, list(r.dst) FROM related r
             JOIN articles a ON a.id = r.src JOIN articles b ON b.id = r.dst
@@ -39,6 +39,8 @@ def bootstrap_diff(a, b, n=5000):
 
 
 def main():
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print("輸出目錄", RESULTS)
     articles = load_articles()
     questions = load_questions(articles)
     docs = (articles["title"] + "\n" + articles["body"]).tolist()
@@ -86,11 +88,11 @@ def main():
         "轉簡體 − 繁體": bootstrap_diff(t["向量（轉簡體輸入）"], t["向量（繁體輸入）"]),
     }
     # 顯示門檻：只用舊題目前 5 名裡的正確答案決定，再看新題目上擋掉多少
-    def top5(mask):
+    def top5(mask, params=best_time):
         sim, gap, good = [], [], []
         for i in np.flatnonzero(mask):
             idx, _, den = cached[i]
-            t = top_k(r.fuse(idx, *ranks[i], questions[i][2], **best_time), 5)
+            t = top_k(r.fuse(idx, *ranks[i], questions[i][2], **params), 5)
             sim += list(den[t]); gap += list(den[t].max() - den[t]); good += list(np.isin(idx[t], list(questions[i][3])))
         return np.array(sim), np.array(gap), np.array(good)
 
@@ -101,6 +103,10 @@ def main():
     report["顯示門檻"] = {"MIN_SIMILARITY": round(low, 3), "MAX_GAP": round(far, 3),
                       "test 前 5 名中，正確答案保留比例": round(float(keep[good].mean()), 4),
                       "test 前 5 名中，其他文章保留比例": round(float(keep[~good].mean()), 4)}
+    sim, gap, good = top5(is_test, {})
+    deployed = (sim >= r.MIN_SIMILARITY) & (gap <= r.MAX_GAP)
+    report["現行門檻"] = {"min": r.MIN_SIMILARITY, "gap": r.MAX_GAP,
+                       "已標註保留": int(deployed[good].sum()), "未標註保留": int(deployed[~good].sum())}
     text = json.dumps(report, ensure_ascii=False, indent=2)
     (RESULTS / "retrieve.json").write_text(text, encoding="utf-8")
     print(text)

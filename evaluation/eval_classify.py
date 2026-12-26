@@ -16,6 +16,8 @@ from newsbrief.retrieve import Embedder, load_articles, tokenize
 
 
 def main():
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print("輸出目錄", RESULTS)
     a = load_articles()
     a = a[a["desks"].map(len) > 0]
     is_test = (a["date"] >= TEST_FROM).to_numpy()

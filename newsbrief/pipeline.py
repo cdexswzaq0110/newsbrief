@@ -21,11 +21,15 @@ MIN_POINTS, MAX_POINTS = 3, 5
 
 
 class NewsBrief:
-    def __init__(self, rewrite=False):
-        self.retriever = Retriever()
+    def __init__(self, rewrite=False, bundle=None):
+        if bundle:
+            from .release import load_bundle
+            self.retriever, self.classifier = load_bundle(bundle)
+        else:
+            self.retriever = Retriever()
+            labelled = self.retriever.articles[self.retriever.articles["desks"].map(len) > 0]
+            self.classifier = DeskClassifier(self.retriever.embedder).fit(labelled["title"], labelled["desks"])
         self.embedder = self.retriever.embedder
-        labelled = self.retriever.articles[self.retriever.articles["desks"].map(len) > 0]
-        self.classifier = DeskClassifier(self.embedder).fit(labelled["title"], labelled["desks"])
         self.verifier = Verifier(self.embedder)
         self.writer = Writer() if rewrite else None
 
@@ -112,9 +116,10 @@ def main():
     ap.add_argument("--rewrite", action="store_true", help="用 LLM 改寫並逐句查核（抽查仍約有 2 成錯誤，僅供實驗）")
     ap.add_argument("--json", action="store_true", help="輸出 JSON")
     ap.add_argument("--ask", action="store_true", help="結束前詢問編輯是否採用，並記錄原因")
+    ap.add_argument("--bundle", help="已驗證的離線模型版本目錄")
     args = ap.parse_args()
 
-    app = NewsBrief(args.rewrite)
+    app = NewsBrief(args.rewrite, args.bundle)
     if args.lead:
         handle(app, args.lead, args)
         return

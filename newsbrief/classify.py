@@ -6,6 +6,7 @@ from sklearn.multiclass import OneVsRestClassifier
 from sklearn.preprocessing import MultiLabelBinarizer
 
 from .prepare import DESKS
+from .config import SECOND_AT, CLASSIFIER_C
 
 # 我依 5W1H 和一般查證原則整理的第一版清單。正式使用要由資深編輯審訂。
 CHECKLIST = {
@@ -29,14 +30,17 @@ class DeskClassifier:
 
     def fit(self, titles, desks):
         y = self.labels.fit_transform(desks)
-        base = LogisticRegression(C=10, class_weight="balanced", max_iter=2000)
+        base = LogisticRegression(C=CLASSIFIER_C, class_weight="balanced", max_iter=2000)
         self.model = OneVsRestClassifier(base).fit(self.embedder.encode(list(titles)), y)
         return self
 
     def predict_proba(self, texts):
+        if hasattr(self, "weights"):
+            from scipy.special import expit
+            return expit(self.embedder.encode(list(texts)) @ self.weights.T + self.bias)
         return self.model.predict_proba(self.embedder.encode(list(texts)))
 
-    def top(self, text, second_at=0.3):
+    def top(self, text, second_at=SECOND_AT):
         """回傳 [(類別, 信心)]。第二名也有一定信心時一併給出，寧可多一張查證清單，也不要漏掉。"""
         p = self.predict_proba([text])[0]
         first, second = np.argsort(-p)[:2]

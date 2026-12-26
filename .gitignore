@@ -3,3 +3,16 @@ data/
 models/
 __pycache__/
 .pytest_cache/
+.env*
+.vscode/
+.ops/
+.runtime/
+mlruns/
+mlartifacts/
+*.duckdb*
+*.db
+*.sqlite*
+*.pem
+*.key
+results/*.csv
+queries/mine.sql

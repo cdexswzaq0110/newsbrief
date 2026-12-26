@@ -63,6 +63,8 @@ def build(articles, vectors, rng):
 
 
 def main():
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    print("輸出目錄", RESULTS)
     rng = random.Random(SEED)
     a = load_articles()
     a = a[a["title"].str.len().between(8, 40)]

@@ -1,0 +1,17 @@
+**
+!requirements.txt
+!newsbrief/
+!newsbrief/*.py
+!newsbrief/desk.html
+!newsbrief/metrics.sql
+!evaluation/
+!evaluation/*.py
+!.runtime/
+!.runtime/releases/
+!.runtime/releases/*/
+!.runtime/releases/*/news.duckdb
+!.runtime/releases/*/vectors.npy
+!.runtime/releases/*/manifest.json
+!.runtime/releases/*/classifier.npz
+!.runtime/releases/*/bge/
+!.runtime/releases/*/bge/**

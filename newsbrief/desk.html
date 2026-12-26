@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsBrief • 編輯台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1220px;background:#faf9f5;color:#192f39;font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif;padding:0 4% 36px}
+header,h2,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:3px solid;padding:15px 0}strong{font: bold 32px Georgia,serif}small,time{color:#516674;font-size:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);padding:22px 0 6px}h2{font-size:21px;border-bottom:1px solid #bcc8c5;padding-bottom:11px}
+main{display:grid;grid-template-columns: 36% 1fr;gap:5%;margin-top:28px}
+button,textarea{font:inherit;border:1px solid #90aaa8;padding:7px 13px;border-radius:5px;background:white;color:inherit;cursor:pointer}
+textarea{display:block;width:100%;margin-top:15px;cursor:text;resize:vertical}
+button:hover,button:focus-visible{background:#d7ebe5}button:disabled{opacity:.6}
+button.primary{background:#075f54;color:white;border-color:#075f54}a{color:#126359}
+article{padding:15px 0;border-bottom:1px solid #d4dedb}article button{background:none;display:block;padding:0;text-align:left;border:0;font-weight:600}
+form .row{margin:10px 0}h3{font-size:18px;color:#075f54;margin:20px 0 5px}#states{font-size:14px;margin-top:10px}
+#feedback{margin-top:16px}label{display:block;margin:5px 0}input{width:17px;height:17px;accent-color:#075f54}
+#status,.warning{color:#93400f}#items{max-height:65vh;overflow:auto;padding-right:8px}
+@media(max-width:760px){main{display:flex;flex-direction:column;gap:25px}#items{max-height:260px}body{font-size:16px}}
+</style></head><body>
+<header><strong>NewsBrief</strong><small>新聞編輯台　／　線索與背景分開核對</small></header>
+<h1>這則消息，有哪些舊報導可以查？</h1>
+<p>點一則標題或自己輸入線索。先看來源與日期，再決定哪些背景可以採用。</p>
+<small id="archive"></small>
+<main><section><h2>最新線索 <button id="reload">重讀清單</button></h2><div id="states"></div><div id="items"></div></section>
+<section><form><h2><label for="lead">查找背景</label><small>中文維基新聞 · 歷史資料庫</small></h2>
+<textarea id="lead" rows="3" required maxlength="300" placeholder="貼上公開線索，或點下方地震範例"></textarea>
+<div class="row"><button type="button" id="sample">花蓮地震範例</button><button class="primary" id="submit">找舊報導與查證清單</button></div></form>
+<p id="status" role="status"></p><div id="brief"></div><div id="feedback" class="row"></div></section></main>
+<script>
+const el=id=>document.getElementById(id)
+const add=(parent,tag,text)=>{const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function link(parent,url,text){const a=add(parent,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+const fmt=x=>new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
+fetch('/health').then(r=>r.json()).then(r=>{el('archive').textContent='歷史庫最新文章 '+r.last_date+'　·　'+r.articles+' 篇　·　'+r.version+'　／　公開訂閱標題不會自動寫入歷史庫。'})
+async function request(path,body){
+ const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
+ if(!res.ok)throw Error('請求失敗（'+res.status+'），請檢查輸入或服務狀態。')
+ return res.json()
+}
+let revision=0
+function clearBrief(){revision++;el('brief').replaceChildren();el('feedback').replaceChildren();el('status').textContent=''}
+function choose(text){clearBrief();el('lead').value=text;el('lead').focus()}
+el('lead').oninput=clearBrief
+el('sample').onclick=()=>choose('花蓮外海發生規模6.5地震，台北明顯搖晃')
+async function refresh(){
+ try{
+ const data=await request('/leads'),all=[]
+ el('items').replaceChildren();el('states').replaceChildren()
+ for(const [name,source] of Object.entries(data)){
+  const msg=source.failed?'抓取失敗，請核對時間':source.stale?'快取已逾 45 分鐘':'已同步'
+  const state=add(el('states'),'div',name+' · '+msg+(source.fetched?' '+fmt(source.fetched):''))
+  if(source.failed||source.stale)state.className='warning'
+  all.push(...source.items)
+ }
+ for(const row of all.sort((a,b)=>b.time.localeCompare(a.time))){
+  const item=add(el('items'),'article','')
+  add(item,'button',row.title).onclick=()=>choose(row.title)
+  add(item,'time',fmt(row.time)+'　');link(item,row.url,row.source+' ↗')
+ }
+ if(!all.length)add(el('items'),'p','目前無標題。仍可手動輸入或使用範例。')
+ }catch(e){el('states').textContent=e.message}
+}
+el('reload').onclick=refresh;refresh();setInterval(refresh,300000)
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();clearBrief();const id=revision
+ el('status').textContent='正在比對舊報導…';el('submit').disabled=true
+ try{
+ const r=await request('/brief',{lead:el('lead').value})
+ if(revision!==id)return
+ const out=el('brief')
+ el('status').textContent='舊報導僅供背景參考，本次事件仍待查證。'
+ add(out,'h3','背景資料 · '+r.points.length+' 則')
+ if(!r.points.length)add(out,'p','沒有足夠相關的舊報導，請人工查找。')
+ for(const p of r.points){
+  const item=add(out,'article','');add(item,'time',p.date+'　')
+  link(item,'https://zh.wikinews.org/wiki/'+encodeURIComponent(p.source),p.source+' ↗')
+  add(item,'p',p.text);if(p.note)add(item,'small',p.note)
+ }
+ add(out,'h3','查證清單 · '+r.desks.map(x=>x.name).join('／'))
+ add(out,'small','分類可能有誤，其他應查事項仍由記者補充。')
+ for(const text of r.checklist){const label=add(out,'label','');add(label,'input','').type='checkbox';label.append(' '+text)}
+ add(out,'h3','這份背景有幫助嗎？')
+ for(const action of ['採用','修改後採用','不採用']){
+  add(el('feedback'),'button',action).onclick=async()=>{
+   try{await request('/feedback',{request_id:r.request_id,action});if(revision===id)el('feedback').textContent='已記錄：'+action}
+   catch(err){if(revision===id)el('status').textContent=err.message}
+  }
+ }
+ }catch(err){if(revision===id)el('status').textContent=err.message}
+ finally{el('submit').disabled=false}
+}
+</script></body></html>

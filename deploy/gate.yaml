@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: newsbrief-check-v1
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: newsbrief:v1
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "evaluation.gate", "$(NEWS_BUNDLE)"]
+          env:
+            - name: NEWS_BUNDLE
+              value: /app/releases/v1
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 3Gi}

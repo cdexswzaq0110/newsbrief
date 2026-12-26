@@ -11,6 +11,7 @@ import re
 from dataclasses import dataclass
 
 from .retrieve import tokenize
+from .config import VERIFY_COVERAGE, VERIFY_SIMILARITY
 
 DIGIT = {c: i for i, c in enumerate("零一二三四五六七八九")} | {"〇": 0, "兩": 2}
 UNIT = {"十": 10, "百": 100, "千": 1000}
@@ -85,8 +86,8 @@ class Verdict:
 
 class Verifier:
     # 由 evaluation/eval_verify.py 在 2021 年以前的資料上選出
-    MIN_COVERAGE = 0.3
-    MIN_SIMILARITY = 0.6
+    MIN_COVERAGE = VERIFY_COVERAGE
+    MIN_SIMILARITY = VERIFY_SIMILARITY
 
     def __init__(self, embedder):
         self.embedder = embedder

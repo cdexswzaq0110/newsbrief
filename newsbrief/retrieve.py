@@ -5,17 +5,33 @@
 from functools import cached_property
 
 import duckdb
+import hashlib
 import numpy as np
 from scipy import sparse
 from sklearn.feature_extraction.text import CountVectorizer
 
-from .config import DB, EMBED_MODEL, VECTORS
+from .config import DB, EMBED_MODEL, VECTORS, SEARCH
 
 QUERY_PREFIX = "为这个句子生成表示以用于检索相关文章："  # bge 官方建議的查詢前綴
 
 
-def load_articles():
-    with duckdb.connect(str(DB), read_only=True) as con:
+def file_hash(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def vector_key(docs, model_dir):
+    digest = hashlib.sha256(b"bge-cls-t2s-512-v1")
+    for name in ("config.json", "model.safetensors", "tokenizer.json", "tokenizer_config.json",
+                 "special_tokens_map.json", "vocab.txt"):
+        digest.update(file_hash(model_dir / name).encode())
+    for doc in docs:
+        digest.update(doc.encode() + b"\0")
+    return digest.hexdigest()
+
+
+def load_articles(path=DB):
+    with duckdb.connect(str(path), read_only=True) as con:
         return con.execute("SELECT id, title, date, body, desks FROM articles ORDER BY id").df()
 
 
@@ -52,13 +68,13 @@ class BM25:
 class Embedder:
     """bge-small-zh。模型主要以簡體訓練，所以可以選擇先把輸入轉成簡體。"""
 
-    def __init__(self, to_simplified=True):
+    def __init__(self, to_simplified=True, model_dir=EMBED_MODEL):
         import torch
         from transformers import AutoModel, AutoTokenizer
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "cpu"
-        self.tok = AutoTokenizer.from_pretrained(EMBED_MODEL)
-        self.model = AutoModel.from_pretrained(EMBED_MODEL).to(self.device).eval()
+        self.tok = AutoTokenizer.from_pretrained(model_dir)
+        self.model = AutoModel.from_pretrained(model_dir).to(self.device).eval()
         self.convert = str
         if to_simplified:
             from opencc import OpenCC
@@ -90,11 +106,11 @@ class Embedder:
 
 class Retriever:
     # 這五個值由 evaluation/eval_retrieve.py 在 2021 年以前的資料上選出
-    DENSE_WEIGHT = 0.4
-    RECENCY_WEIGHT = 0.5
-    RECENCY_DAYS = 365
-    MIN_SIMILARITY = 0.47   # 低於這個相似度就當作不相關，寧可不給
-    MAX_GAP = 0.10          # 比最相似的那篇差太多，也不給
+    DENSE_WEIGHT = SEARCH["DENSE_WEIGHT"]
+    RECENCY_WEIGHT = SEARCH["RECENCY_WEIGHT"]
+    RECENCY_DAYS = SEARCH["RECENCY_DAYS"]
+    MIN_SIMILARITY = SEARCH["MIN_SIMILARITY"]
+    MAX_GAP = SEARCH["MAX_GAP"]
 
     def __init__(self, articles=None, vectors=None):
         self.articles = load_articles() if articles is None else articles
@@ -112,12 +128,14 @@ class Retriever:
     def vectors(self):
         if self._vectors is not None:
             return self._vectors
-        if VECTORS.exists():
-            v = np.load(VECTORS)
-            if len(v) == len(self._docs):
+        key = vector_key(self._docs, EMBED_MODEL)
+        path = VECTORS.with_name(f"vectors-{key}.npy")
+        if path.exists():
+            v = np.load(path, allow_pickle=False)
+            if v.shape == (len(self._docs), 512) and np.isfinite(v).all():
                 return v
         v = self.embedder.encode(self._docs)
-        np.save(VECTORS, v)
+        np.save(path, v)
         return v
 
     def signals(self, query, before, query_vector=None, exclude=None):

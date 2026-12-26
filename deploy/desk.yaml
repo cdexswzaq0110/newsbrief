@@ -1,0 +1,97 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: newsbrief-state
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: newsbrief
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: newsbrief
+  template:
+    metadata:
+      labels:
+        app: newsbrief
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {fsGroup: 10001, runAsNonRoot: true}
+      containers:
+        - name: desk
+          image: newsbrief:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - {name: state, mountPath: /state}
+          resources:
+            requests: {cpu: 500m, memory: 1Gi}
+            limits: {cpu: "2", memory: 3Gi}
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: {path: /health, port: 8080}
+            timeoutSeconds: 10
+            periodSeconds: 30
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: newsbrief-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: newsbrief
+spec:
+  selector: {app: newsbrief}
+  ports:
+    - {port: 80, targetPort: 8080}
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: newsbrief-feeds
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 120
+      template:
+        spec:
+          automountServiceAccountToken: false
+          securityContext: {fsGroup: 10001, runAsNonRoot: true}
+          restartPolicy: Never
+          containers:
+            - name: fetch
+              image: newsbrief:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "newsbrief.feeds"]
+              volumeMounts:
+                - {name: state, mountPath: /state}
+              resources:
+                requests: {cpu: 50m, memory: 64Mi}
+                limits: {cpu: 500m, memory: 256Mi}
+          volumes:
+            - name: state
+              persistentVolumeClaim:
+                claimName: newsbrief-state
