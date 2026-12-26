@@ -7,7 +7,27 @@ import subprocess
 import mlflow
 
 
-def record(bundle, gate):
+def research_summary(folder):
+    reports = {name: json.loads((folder / f"{name}.json").read_text(encoding="utf8"))
+               for name in ("retrieve", "classify", "verify", "generate")}
+    classification = reports["classify"]["句向量 + 邏輯迴歸"]
+    verification = reports["verify"]["三道關卡（test）"]
+    generation = reports["generate"]
+    return {
+        "tuned_recall10": reports["retrieve"]["test"]["混合＋時間"]["Recall@10"],
+        "classify_top1": classification["第一名命中率"],
+        "classify_top2": classification["前兩名命中率"],
+        "classify_macro_f1": classification["macro-F1"],
+        "verify_false_rejection": verification["正確"],
+        "verify_number": verification["改數字"],
+        "verify_opposite": verification["語意相反"],
+        "verify_place": verification["換地名"],
+        "rewrite_claims": generation["LLM 句數"],
+        "rewrite_pass": generation["通過比例"]["系統回填"],
+    }
+
+
+def record(bundle, gate, research=None):
     raw = (bundle / "manifest.json").read_bytes()
     info = json.loads(raw)
     result = json.loads(gate.read_text(encoding="utf8"))
@@ -25,6 +45,11 @@ def record(bundle, gate):
         mlflow.log_metrics(result["metrics"])
         mlflow.log_artifact(str(gate))
         mlflow.log_artifact(str(bundle / "manifest.json"))
+        if research:
+            # 研究報告只供比較，不能用未經人工標註的改寫通過率決定發布。
+            mlflow.log_metrics(research_summary(research))
+            for name in ("retrieve", "classify", "verify", "generate"):
+                mlflow.log_artifact(str(research / f"{name}.json"), artifact_path="research")
         if result["passed"]:
             # 這個版本指向受信任的本機檔案。查詢服務仍會重新校驗整包。
             client = mlflow.MlflowClient()
@@ -41,5 +66,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("bundle", type=Path)
     parser.add_argument("gate", type=Path)
+    parser.add_argument("--research", type=Path, help="同一次重跑的四份研究報告目錄")
     args = parser.parse_args()
-    record(args.bundle, args.gate)
+    record(args.bundle, args.gate, args.research)

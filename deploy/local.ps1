@@ -3,6 +3,10 @@ param([Parameter(Mandatory)][ValidatePattern('^[a-z0-9][a-z0-9-]{0,29}$')][strin
 $ErrorActionPreference = 'Stop'
 function Invoke-CheckedTool {
     param([string]$Tool, [string[]]$Arguments)
+    # Windows PowerShell maps redirected Docker progress on stderr to ErrorRecord.
+    # Only the native exit status distinguishes progress from a failed build.
+    $ErrorActionPreference = 'Continue'
+    $null = Get-Command $Tool -ErrorAction Stop
     & $Tool @Arguments
     if ($LASTEXITCODE -ne 0) { throw "$Tool failed ($LASTEXITCODE)" }
 }
