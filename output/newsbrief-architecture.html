@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NewsBrief｜從一句線索看懂機器學習</title>
+<style>
+:root{--foreground:#172f43;--background:#fff;--blue:#2357aa;--green:#00765f;--orange:#a34a09;--font-size-base:18px}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f8;color:var(--foreground);font:18px/1.65 "Microsoft JhengHei","PingFang TC",sans-serif}
+main{width:min(100%,1040px);margin:auto;padding:32px 28px 60px}
+header{display:flex;align-items:center;gap:12px;letter-spacing:.08em;color:#37546d;font-size:16px}
+header b{background:#163750;color:white;padding:3px 10px;border-radius:4px;font:700 17px/1.5 system-ui}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,4vw,36px);line-height:1.4;margin:16px 0 6px}
+.intro{color:#475f72;margin-bottom:20px}
+.chart,details{background:white;border:1px solid #cfdae3;border-radius:16px;padding:22px;margin-top:16px}
+.focus{margin:auto;text-align:center;color:white;background:#163750;border-radius:10px;padding:13px 10px;max-width:680px}
+.focus strong{display:block;font-size:21px}
+.focus small{color:#d6e5f3;font-size:16px}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.track{--tone:var(--blue);--tint:#eff5ff}
+.track:last-child{--tone:var(--green);--tint:#eaf8f4}
+.box{padding:15px 17px;border:1.5px solid var(--tone);border-radius:10px;background:var(--tint);line-height:1.65}
+.box h2{font-size:21px;color:var(--tone);margin-bottom:4px}
+.box p{font-size:17px}
+.box b{color:var(--tone)}
+.drop{height:36px;display:grid;place-content:center;font-size:28px;font-family:Arial,sans-serif;color:var(--tone);line-height:1}
+.joint{width:100%;height:42px;display:block;fill:none;stroke:#385974;stroke-width:2}
+.out{color:var(--foreground);background:#f1f5f9;border:1px solid #aec0d1}
+.aside{font-size:16px;color:#455c70;margin-top:14px}
+summary{font-weight:bold;cursor:pointer;font-size:20px;color:#1d4968}
+details[open] summary{margin-bottom:20px}
+code{font:0.94em/1.55 Consolas,monospace;overflow-wrap:anywhere}
+.syntax{padding:16px;background:#142c40;color:#eef6ff;border-radius:8px;display:block;white-space:pre-wrap;font-size:19px}
+.syntax b{color:#ffd281}.syntax i{color:#86ecd6;font-style:normal}
+dl{display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr);gap:10px 20px;margin-bottom:0}
+dt{font-weight:bold;color:#155d79}
+dd{margin:0}
+.short{display:none}
+@media(max-width:740px){
+ main{padding:18px 12px 32px}body{font-size:17px}
+ .chart,details{padding:14px}.focus strong,.box h2,summary{font-size:19px}
+ .lanes{grid-template-columns:1fr;gap:14px}
+ .box{padding:12px}.drop{height:31px}.joint{display:none}
+ .short{display:block;text-align:center;color:#35607e;padding:8px 0;font-weight:bold}
+ .syntax{font-size:16px}dl{display:block}dd{margin:3px 0 12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b>NewsBrief</b> 機器學習系統架構</header>
+<h1>一句地震線索，怎麼變成記者的背景資料？</h1>
+<p class="intro">沿著箭頭讀。甲回答「發稿前要查什麼」，乙回答「過去哪幾篇報導值得看」。</p>
+<section class="chart" aria-label="花蓮地震查詢實例">
+<div class="focus"><small>記者輸入的線索 · 內容待查證</small><strong>花蓮外海發生規模6.5地震，台北明顯搖晃</strong></div>
+<svg class="joint" aria-hidden="true">
+<defs><marker id="arrowhead" orient="auto" markerWidth="8" markerHeight="8" refX="6" refY="4"><path d="M1 1L6 4 1 7" fill="none" stroke="#385974" stroke-width="1.2"/></marker></defs>
+<line x1="50%" x2="50%" y2="17"/><line x1="25%" x2="75%" y1="17" y2="17"/>
+<line x1="25%" x2="25%" y1="17" y2="37" marker-end="url(#arrowhead)"/><line x1="75%" x2="75%" y1="17" y2="37" marker-end="url(#arrowhead)"/>
+</svg>
+<div class="short">↓ 同一句線索，分別做兩件事</div>
+<div class="lanes">
+<section class="track">
+<div class="box"><h2>甲 · 判斷新聞類別</h2><p>分類模型讀取線索，從 8 個類別選出<b>災難事故、社會法治</b>。這一步決定要用哪幾張清單。</p></div>
+<div class="drop" aria-hidden="true">↓</div>
+<div class="box"><h2>取出 7 項查證事項</h2><p>例如確認傷亡人數的來源與統計時間。清單由人事先寫好，記者要逐項查證。</p></div>
+</section>
+<section class="track">
+<div class="box"><h2>乙 · 搜尋 8,700 篇舊報導</h2><p>看用字、意思和發稿時間。先選前 5 篇，再排除相似度太低的 2 篇，<b>留下 3 篇</b>。</p></div>
+<div class="drop" aria-hidden="true">↓</div>
+<div class="box"><h2>從 6 個候選句選出 3 句原文</h2><p>每篇引用一句，附日期與標題。例如 2024 年 4 月 3 日的報導，講的是當年的地震。</p></div>
+</section>
+</div>
+<svg class="joint" aria-hidden="true">
+<line x1="25%" x2="25%" y2="17"/><line x1="75%" x2="75%" y2="17"/><line x1="25%" x2="75%" y1="17" y2="17"/>
+<line x1="50%" x2="50%" y1="17" y2="37" marker-end="url(#arrowhead)"/>
+</svg>
+<div class="short">↓ 合併兩份結果</div>
+<div class="focus out"><strong>記者取得 7 項查證事項 ＋ 3 則歷史背景</strong>新線索的真偽仍由記者查證。</div>
+<p class="aside">本機實測 · 查詢日設為 2026-12-26，使用預設引用模式。把日期改成 1900-01-01，背景變成 0 則，查證事項仍有 7 項。</p>
+</section>
+<details>
+<summary>讀懂 Python｜為什麼寫 k=5，卻只找到 3 篇？</summary>
+<code class="syntax"><b>hits</b> = self.retriever.<i>search</i>(lead, before=today, k=5)</code>
+<dl>
+<dt><code>lead</code></dt><dd>記者輸入的那句話。</dd>
+<dt><code>self.retriever</code></dt><dd>這個助手正在使用的搜尋工具。句點表示取出它擁有的東西。</dd>
+<dt><code>search(…)</code></dt><dd>請搜尋工具工作。括號裡寫它需要的資料。</dd>
+<dt><code>before=today</code></dt><dd>只看查詢日當天或更早的報導。</dd>
+<dt><code>k=5</code></dt><dd>先挑排名最高的 5 篇，再用相似度篩選。本例門檻約 0.6921。</dd>
+<dt><code>hits =</code></dt><dd>把右邊傳回來的結果命名為 hits。本例有 3 筆，接下來從這裡挑選句子。</dd>
+</dl>
+<p class="aside">原始碼位置 · newsbrief/pipeline.py 第 36 行，篩選在 newsbrief/retrieve.py 第 142–150 行。</p>
+</details>
+<details>
+<summary>面試進階｜資料準備、模型、檢索與離線評估</summary>
+<figure id="nb-ml" lang="zh-Hant" aria-label="Newsbrief 機器學習系統架構">
+<style>
+#nb-ml{--a:var(--viz-series-1,var(--blue));--b:var(--viz-series-2,var(--green));--c:var(--viz-series-3,var(--orange));--ink:color-mix(in srgb,var(--foreground) 64%,var(--background));--rule:color-mix(in srgb,var(--foreground) 21%,var(--background));margin:0;font-size:var(--font-size-base,14px);line-height:1.5;color:var(--foreground);overflow-wrap:anywhere}
+#nb-ml *{box-sizing:border-box}
+#nb-ml .key{display:flex;align-items:center;gap:10px;font-weight:600;margin:0 0 9px}
+#nb-ml .key:after{content:"";height:1px;background:var(--rule);flex:1}
+#nb-ml .key span{color:var(--ink);font-size:12px;font-weight:400}
+#nb-ml .source{display:grid;grid-template-columns:1fr 8% 1fr 8% 1fr;text-align:center;align-items:start;margin-bottom:17px}
+#nb-ml .art{width:90px;height:55px;display:block;margin:auto auto 4px;stroke:var(--ink);stroke-linejoin:round;fill:var(--background);stroke-width:1.15}
+#nb-ml .detail{color:color-mix(in srgb,var(--foreground) 80%,var(--background));font-size:12px;display:block;margin-top:2px}
+#nb-ml .arr{display:block;stroke:var(--ink);fill:none;stroke-width:1.4;width:100%;height:24px}
+#nb-ml .side{margin-top:16px}
+#nb-ml .two{display:grid;grid-template-columns:1fr 2fr}
+#nb-ml .lane{display:flex;flex-direction:column;min-width:0;align-items:stretch;padding:0 7px;text-align:center}
+#nb-ml .lane:first-child{--tone:var(--a);padding-left:0}
+#nb-ml .lane:last-child{--tone:var(--b);padding-right:0}
+#nb-ml .node{display:grid;align-content:center;padding:8px 7px;border-radius:8px;background:color-mix(in srgb,var(--tone) 8%,var(--background));border:1px solid color-mix(in srgb,var(--tone) 47%,var(--background))}
+#nb-ml .build .node{height:100%}
+#nb-ml .h{font-weight:600;line-height:1.45}
+#nb-ml .branch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#nb-ml .fork{width:100%;height:30px;display:block;fill:none;stroke:var(--ink);stroke-width:1.35}
+#nb-ml .lane .arr{stroke:var(--tone)}
+#nb-ml .grow{flex:1;min-height:24px}
+#nb-ml .merge{text-align:center;padding:9px 5px;border-block:1px solid var(--rule);background:color-mix(in srgb,var(--foreground) 4%,var(--background))}
+#nb-ml .terminal{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:6px 0 15px}
+#nb-ml .terminal svg{width:32px}
+#nb-ml .eval{display:grid;grid-template-columns:1fr 8% 1fr 8% 1fr;text-align:center;align-items:center}
+#nb-ml .opt{--tone:var(--c);border-style:dashed}
+#nb-ml .signal{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:center;font-size:12px;margin:3px 0}
+#nb-ml .signal span{border-bottom:2px solid color-mix(in srgb,var(--tone) 50%,var(--background))}
+#nb-ml .mobile{display:none}
+@media(max-width:540px){
+#nb-ml .source,#nb-ml .eval{grid-template-columns:1fr;text-align:left;gap:3px}
+#nb-ml .source>div{display:grid;grid-template-columns:32% 1fr;align-items:center}
+#nb-ml .art{width:76px;height:45px;margin:0 auto}
+#nb-ml .side{margin:0;width:32%;height:20px}
+#nb-ml .desktop{display:none}
+#nb-ml .mobile{display:block}
+#nb-ml .two{grid-template-columns:34% 66%}
+#nb-ml .lane{padding:0 4px}
+#nb-ml .node{padding:7px 4px}
+#nb-ml .branch{gap:5px}
+#nb-ml .h{font-size:13px}
+#nb-ml .eval{justify-items:center;text-align:center}
+#nb-ml .key{flex-wrap:wrap;gap:5px}
+#nb-ml .key:after{display:none}
+#nb-ml .terminal{gap:4px;font-size:12px}
+}
+#nb-ml .detail,#nb-ml .signal,#nb-ml .key span,#nb-ml .terminal{font-size:16px}
+#nb-ml .key{font-size:20px}
+#nb-ml .node{padding:14px 10px}
+#nb-ml .arr{height:32px}
+#nb-ml .grow{height:auto}
+@media(max-width:740px){
+#nb-ml .two,#nb-ml .branch{grid-template-columns:1fr;gap:12px}
+#nb-ml .lane{padding:0}
+#nb-ml .lane:first-child{padding:0}
+#nb-ml .two .h,#nb-ml .h{font-size:17px}
+#nb-ml .fork{display:none}
+#nb-ml .merge{margin-block:12px}
+#nb-ml .branch{margin:10px 0}
+#nb-ml .branch:before{content:"↓ 有證據時，選擇一種方式"}
+#nb-ml .branch:after{content:"↓ 整理結果"}
+#nb-ml .terminal{display:grid;justify-items:center;gap:2px}
+#nb-ml .terminal svg{transform:rotate(90deg)}
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<marker id="nb-tip" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M2 1 8 5 2 9" fill="none" stroke="var(--ink)" stroke-width="1.4"/></marker>
+<g id="nb-across"><line x1="3%" x2="94%" y1="50%" y2="50%" marker-end="url(#nb-tip)"/></g>
+<g id="nb-down"><line x1="50%" x2="50%" y1="2" y2="89%" marker-end="url(#nb-tip)"/></g>
+
+</defs>
+</svg>
+<div class="key">離線資料準備 <span>prepare.py</span></div>
+<div class="source">
+<div>
+<svg class="art" viewBox="0 0 100 60" aria-hidden="true">
+<g transform="matrix(1 .25 -.55 .68 33 3)">
+<rect y="10" width="56" height="50" rx="2"/><rect y="5" width="56" height="50" rx="2"/><rect width="56" height="50" rx="2"/>
+<path d="M6 8H49" stroke="var(--a)" stroke-width="5"/><path d="M6 15H49M6 20H26M6 25H26M6 30H26M6 35H26M6 40H26M31 35H49M31 40H46"/>
+<path d="M31 19H49V30H31Z" fill="var(--rule)" stroke="none"/></g>
+</svg>
+<div><div class="h">中文維基新聞</div><span class="detail">XML 壓縮檔 · 2026-12-01</span></div></div>
+<svg class="arr side" aria-hidden="true"><use class="desktop" href="#nb-across"/><use class="mobile" href="#nb-down"/></svg>
+<div>
+<svg class="art" viewBox="0 0 100 60" aria-hidden="true">
+<path d="M15 16 49 7 85 16 51 26Z" fill="var(--rule)"/><path d="M15 16 51 26 85 16 56 40 56 50 46 53 46 39Z"/><path d="M51 26 51 52 56 50 56 40 85 16Z" fill="var(--rule)"/>
+<path d="M30 13 52 19 67 15" stroke="var(--b)" stroke-width="3" fill="none"/><path d="M44 55 53 57 60 54" stroke="var(--b)" stroke-width="2" fill="none"/></svg>
+<div><div class="h">清理、轉繁體、標註</div><span class="detail">類別對映為 8 類 · 抽出相關連結</span></div></div>
+<svg class="arr side" aria-hidden="true"><use class="desktop" href="#nb-across"/><use class="mobile" href="#nb-down"/></svg>
+<div>
+<svg class="art" viewBox="0 0 100 60" aria-hidden="true">
+<path d="M20 12V45C20 58 80 58 80 45V12Z"/><ellipse cx="50" cy="12" rx="30" ry="9" fill="color-mix(in srgb,var(--b) 15%,var(--background))"/>
+<path d="M20 23C20 36 80 36 80 23M20 34C20 47 80 47 80 34" fill="none"/><path d="M28 23 34 25M28 34 34 36M28 45 34 47" stroke="var(--b)" stroke-width="2.6"/></svg>
+<div><div class="h">news.duckdb</div><span class="detail">8,700 篇報導 · 2,017 條關聯</span></div></div>
+</div>
+<div class="key">模型與索引 <span>共用編碼器 bge-small-zh-v1.5 · 512 維</span></div>
+<div class="two build">
+<div class="lane"><div class="node"><div class="h">啟動時訓練分類器</div><span class="detail">5,047 篇有標籤的標題<br>BGE 向量 → 一對其餘邏輯迴歸</span></div></div>
+<div class="lane"><div class="node"><div class="h">文章標題與內文</div><span class="detail">啟動時建立 BM25 索引<br>首次檢索時讀取或建立 vectors.npy · 8,700 × 512</span></div></div>
+</div>
+<div class="key" style="margin-top:17px">線索推論 <span>pipeline.py · 本機命令列</span></div>
+<div class="merge"><div class="h">記者輸入一句線索</div><span class="detail">可指定類別與查詢日期</span></div>
+<svg class="fork" aria-hidden="true">
+<line x1="50%" x2="50%" y2="12"/><line x1="16.67%" x2="66.67%" y1="12" y2="12"/>
+<line x1="16.67%" x2="16.67%" y1="12" y2="27" marker-end="url(#nb-tip)"/><line x1="66.67%" x2="66.67%" y1="12" y2="27" marker-end="url(#nb-tip)"/>
+</svg>
+<div class="two">
+<div class="lane">
+<div class="node"><div class="h">新聞分類</div><span class="detail">8 類多標籤預測<br>保留第一名<br>第二名機率 ≥ 0.30 時加入</span></div>
+<svg class="arr grow" aria-hidden="true"><use href="#nb-down"/></svg>
+<div class="node"><div class="h">發稿前查證清單</div><span class="detail">依類別查表<br>可用 --desk 指定</span></div>
+</div>
+<div class="lane">
+<div class="node"><div class="h">混合檢索 · 報導日期 ≤ 查詢日</div>
+<div class="signal"><span>BM25 字面檢索權重 0.6</span><span>BGE 語意檢索權重 0.4</span></div>
+<span class="detail">加權倒數排名融合（RRF）與時間加權<br>取前 5 篇，再依語意相似度篩選</span></div>
+<svg class="arr" aria-hidden="true"><use href="#nb-down"/></svg>
+<div class="node"><div class="h">抽取證據句</div><span class="detail">每篇取首句與語意最接近的兩句，去除重複</span></div>
+<svg class="fork" aria-hidden="true">
+<line x1="50%" x2="50%" y2="12"/><line x1="25%" x2="50%" y1="12" y2="12"/><line x1="50%" x2="75%" y1="12" y2="12" stroke-dasharray="4 3"/>
+<line x1="25%" x2="25%" y1="12" y2="27" marker-end="url(#nb-tip)"/><line x1="75%" x2="75%" y1="12" y2="27" stroke-dasharray="4 3" marker-end="url(#nb-tip)"/>
+</svg>
+<div class="branch">
+<div class="node"><div class="h">預設 · 直接引用</div><span class="detail">每個標題取一句原文<br>最多 5 點</span></div>
+<div class="node opt"><div class="h">選用 · --rewrite</div><span class="detail">Qwen2.5-1.5B-Instruct 改寫<br>配對出處，檢查數字、字面涵蓋率與語意<br>剔除未通過的句子，缺額用原文補</span></div>
+</div>
+<svg class="fork" aria-hidden="true">
+<line x1="25%" x2="25%" y2="12"/><line x1="75%" x2="75%" y2="12" stroke-dasharray="4 3"/><line x1="25%" x2="50%" y1="12" y2="12"/><line x1="50%" x2="75%" y1="12" y2="12" stroke-dasharray="4 3"/>
+<line x1="50%" x2="50%" y1="12" y2="27" marker-end="url(#nb-tip)"/>
+</svg>
+<div class="node"><div class="h">背景重點附日期與出處</div><span class="detail">無證據時提示人工查找</span></div>
+</div>
+</div>
+<svg class="fork" aria-hidden="true">
+<line x1="16.67%" x2="16.67%" y2="12"/><line x1="66.67%" x2="66.67%" y2="12"/><line x1="16.67%" x2="66.67%" y1="12" y2="12"/>
+<line x1="50%" x2="50%" y1="12" y2="27" marker-end="url(#nb-tip)"/>
+</svg>
+<div class="merge"><div class="h">編輯檢視背景資料與查證清單</div><span class="detail">文字或 JSON 輸出 · --ask 可記錄採用決定與理由</span></div>
+<div class="terminal">使用紀錄<svg class="arr" aria-hidden="true"><use href="#nb-across"/></svg>tracking.duckdb<svg class="arr" aria-hidden="true"><use href="#nb-across"/></svg>SQL 分析</div>
+<div class="key">獨立離線評估 <span>evaluation/ · 以 2021-01-01 分割資料</span></div>
+<div class="eval">
+<div><div class="h">文章與相關連結</div><span class="detail">articles · related</span></div>
+<svg class="arr side" style="margin-top:0" aria-hidden="true"><use class="desktop" href="#nb-across"/><use class="mobile" href="#nb-down"/></svg>
+<div><div class="h">四項評估</div><span class="detail">分類、檢索、改寫、查核</span></div>
+<svg class="arr side" style="margin-top:0" aria-hidden="true"><use class="desktop" href="#nb-across"/><use class="mobile" href="#nb-down"/></svg>
+<div><div class="h">results/</div><span class="detail">測試指標與待標註句子</span></div>
+</div>
+</figure>
+</details>
+</main>
+</body>
+</html>
