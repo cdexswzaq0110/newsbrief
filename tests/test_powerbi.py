@@ -23,3 +23,9 @@ def test_report_matches_the_model_and_the_ledger(tmp_path):
     pages = (tmp_path / "bi/NewsBrief.Report/definition").rglob("*.json")
     used = {name for path in pages for name in re.findall(r'"Property": "(.*?)"', path.read_text(encoding="utf8"))}
     assert len(used) > 10 and used <= known
+
+
+def test_empty_report_never_says_everything_is_fine():
+    """第一次在 Power BI Desktop 打開時發現：資料還沒載入，標題就寫「一切正常」。"""
+    formula, _ = powerbi.MEASURES["結論"]
+    assert formula.index("ISEMPTY('每日')") < formula.index("一切正常")
