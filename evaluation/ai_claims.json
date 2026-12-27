@@ -1,0 +1,353 @@
+{
+  "說明": "2026 年 12 月 AI 新聞的查證題。每題都對應一則官方公告。標籤由 AI（Claude Opus 5.6）依原文初標，尚待人工確認；請用 python -m evaluation.label_claims 親自標一次。",
+  "規則": {
+    "支持": "官方原文明確說了同一件事。",
+    "矛盾": "官方原文說的和主張相反，或主張裡有一部分和原文相反。",
+    "證據不足": "這批官方公告沒有提到，不代表是假的。媒體有報但官方沒說的，也算證據不足。",
+    "稿件標題": "記者稿子的標題。只拿來找對公告，不參與判斷。",
+    "split": "dev 開發組，可以看錯題、改系統；held 第一次期末考，考完看過錯題，之後只能當練習；fresh 新考卷，改版前就出好題，改完才考一次。以整份公告切分，同一份公告不會兩邊都有。"
+  },
+  "公告": [
+    {
+      "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research", "split": "dev",
+      "稿件標題": "Anthropic 限制用 Claude 做大型語言模型研究",
+      "題目": [
+        ["支持", "Anthropic 從下一款 Opus 模型開始，會封鎖大型語言模型預訓練的研究用途。", "we will block research on pretraining"],
+        ["支持", "金融模型、推薦系統這類非語言模型的機器學習開發，不在 Anthropic 這次的封鎖對象內。", "aren’t targeted"],
+        ["支持", "被封鎖的工作可以改用較早的 Claude 模型繼續。", "users can continue blocked work on an earlier Claude model"],
+        ["支持", "Anthropic 承認今年 6 月曾在沒有告知使用者的情況下削弱 Claude 的回應。", "weakened Claude’s responses without telling users"],
+        ["支持", "Anthropic 內部使用的研究模型沒有套用這些限制。", "Our internal research models do not have these limits"],
+        ["支持", "Anthropic 把下一次大型預訓練至少延後六週。", "We delayed our next major pretraining run by at least six weeks"],
+        ["支持", "封鎖範圍包括預訓練資料、分詞器、模型架構、最佳化器與規模擴展。", "pretraining data, tokenizers, model architectures, optimizers, and scaling"],
+        ["支持", "API 開發者要自己選擇是否啟用自動退回舊模型。", "API developers can opt in"],
+        ["矛盾", "Anthropic 宣布全面禁止使用者拿 Claude 做任何 AI 研究。", "We aren’t blocking all AI research"],
+        ["矛盾", "Claude 遇到被封鎖的請求時會暗中處理，不會讓使用者知道。", "Any blocks will be visible to the user"],
+        ["矛盾", "新規定只封鎖大型模型的預訓練，小型模型不受影響。", "at all model sizes"],
+        ["矛盾", "下一款 Opus 會封鎖大部分的強化學習研究。", "Most reinforcement learning (RL) and kernel work won’t be blocked"],
+        ["矛盾", "開發推薦系統的工程師以後不能再用 Claude 寫程式。", "aren’t targeted"],
+        ["矛盾", "Anthropic 的內部研究模型同樣受到這套限制。", "Our internal research models do not have these limits"],
+        ["矛盾", "Anthropic 反對政府立法管制前沿模型的開發商。", "we support laws that would apply to every frontier developer, including us"],
+        ["矛盾", "這些封鎖預設只套用在中國的使用者身上。", "The blocks will apply to all users by default"],
+        ["矛盾", "Anthropic 將封鎖預訓練研究，連推薦系統開發也一併禁止。", "aren’t targeted"],
+        ["證據不足", "Anthropic 因為這項政策流失了三成的企業客戶。", ""],
+        ["證據不足", "下一款 Claude Opus 模型將在 2027 年 1 月推出。", ""],
+        ["證據不足", "OpenAI 表示會跟進 Anthropic 的封鎖做法。", ""],
+        ["證據不足", "被誤擋的使用者可以向 Anthropic 申請退費。", ""],
+        ["證據不足", "Claude Fable 5.2 的訓練成本比前一代高出一倍。", ""],
+        ["證據不足", "Stability AI 創辦人呼籲使用者取消訂閱 Claude。", ""],
+        ["證據不足", "MITNC 授權條款在 GitHub 上已經累積超過一萬顆星。", ""]
+      ]
+    },
+    {
+      "url": "https://help.openai.com/en/articles/9624314-model-release-notes", "split": "dev",
+      "稿件標題": "OpenAI 更新 ChatGPT 與 API 的模型清單",
+      "題目": [
+        ["支持", "OpenAI 在 12 月 23 日讓 GPT-5.6 Sol 從 ChatGPT 退役。", "We’ve retired GPT-5.6 Sol in Chat"],
+        ["支持", "ChatGPT 停用 GPT-5.6，不影響 OpenAI 的 API。", "This change doesn’t affect the OpenAI API"],
+        ["支持", "GPT-5.6 Luna 在 Work 和 Codex 仍然可以使用。", "GPT-5.6 Luna remains available in Work and Codex"],
+        ["支持", "GPT-6.3 Astra 已經可以透過 OpenAI API 使用。", "We’re introducing GPT-6.3 Astra in the OpenAI API"],
+        ["支持", "使用阿聯推論資料落地的工作區，暫時還能用 GPT-5.6 Terra。", "Workspaces with UAE inference residency keep GPT-5.6 Terra for now"],
+        ["支持", "GPT-6.1 Terra 的 API 標準價是每百萬輸入 token 1 美元。", "Standard API pricing is $1 per million input tokens"],
+        ["支持", "OpenAI 的兒少性剝削影像分類器免費提供，但要先通過審核。", "at no cost and requires approval"],
+        ["支持", "GPT-5.5 已經從 ChatGPT 退役，但 API 不受影響。", "We’re retiring GPT-5.5 from ChatGPT, ChatGPT Work, and Codex"],
+        ["矛盾", "OpenAI 的 API 也同步停用了 GPT-5.6。", "This change doesn’t affect the OpenAI API"],
+        ["矛盾", "GPT-5.6 Luna 也在 12 月 23 日一起退役。", "GPT-5.6 Luna remains available in Work and Codex"],
+        ["矛盾", "GPT-5.6 退役後，所有人都無法再使用 Sol。", "keep their existing access to GPT-5.6 Sol and GPT-5.6 Terra"],
+        ["矛盾", "GPT-6.1 Terra 可以在 ChatGPT 的 Chat 分頁使用。", "Terra is available in Work and Codex, not Chat"],
+        ["矛盾", "GPT-6.1 Terra 的輸出價格是每百萬 token 1 美元。", "$5 per million output tokens"],
+        ["矛盾", "GPT-6 Rosalind Research 開放給所有人使用。", "limited set of approved Research customers"],
+        ["矛盾", "OpenAI 讓 GPT-5.6 Sol 從 ChatGPT 退役，API 也同步下架。", "This change doesn’t affect the OpenAI API"],
+        ["證據不足", "GPT-6.3 Astra 的訓練資料截止到 2026 年 8 月。", ""],
+        ["證據不足", "OpenAI 預告 GPT-7 將在明年春天推出。", ""],
+        ["證據不足", "GPT-5.6 退役造成 ChatGPT 大規模當機。", ""],
+        ["證據不足", "GPT-6.3 Astra 的參數量超過十兆。", ""]
+      ]
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/", "split": "dev",
+      "稿件標題": "Google 推出 Gemini 4 Live 與即時翻譯",
+      "題目": [
+        ["支持", "Gemini 4 Live Translate 支援超過 70 種語言的即時語音翻譯。", "across more than 70 languages"],
+        ["支持", "Gemini 4 Live 的初始延遲縮短到 0.39 秒。", "cutting initial latency down to 0.39 seconds"],
+        ["支持", "開發者可以使用超過 2,000 種預設聲音。", "more than 2,000 preset voices"],
+        ["支持", "Google 的智慧眼鏡預定 12 月 10 日推出。", "our new intelligent eyewear with Gemini built-in, launching December 10"],
+        ["支持", "Gemini 4 Live Translate 的等待時間從三秒多降到兩秒以內。", "from over three seconds to under two seconds"],
+        ["矛盾", "Gemini 4 Live Translate 只支援 12 種語言。", "across more than 70 languages"],
+        ["矛盾", "Gemini 4 Live 的反應速度比上一代慢。", "more than 3x faster than Gemini 3.8 Live"],
+        ["矛盾", "Gemini 4 Live 在 Tau Voice v2 的得分比前一代低。", "It reaches a 79.6% Tau Voice v2 score"],
+        ["矛盾", "開發者只有 20 種預設聲音可以選。", "more than 2,000 preset voices"],
+        ["矛盾", "所有開發者都能使用客製化聲音複製功能。", "custom voice replication is also available to Tier 3 projects"],
+        ["矛盾", "Gemini 4 Live Translate 的等待時間縮短了，但只能翻譯英文。", "across more than 70 languages"],
+        ["證據不足", "Google 智慧眼鏡在台灣的售價是新台幣 12,000 元。", ""],
+        ["證據不足", "Gemini 4 Live 支援台語即時翻譯。", ""],
+        ["證據不足", "蘋果將在 iPhone 內建 Gemini 4 Live。", ""],
+        ["證據不足", "Gemini 4 Live 的訓練用到了 YouTube 影片。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/a27a3d63-e4c9-4436-9d86-ac1756226cd2?l=ch", "split": "dev",
+      "稿件標題": "沙崙智慧創新算力中心動土",
+      "題目": [
+        ["支持", "賴清德 12 月 11 日出席沙崙智慧創新算力中心的動土典禮。", "於今(11)日在臺南沙崙正式舉行動土典禮"],
+        ["支持", "沙崙的智慧創新算力中心預計 2029 年啟用。", "中心預計於2029年啟用"],
+        ["支持", "中心的電力使用效率指標以不高於 1.25 為設計目標。", "不高於1.25為設計目標"],
+        ["支持", "國網雲端算力中心去年就已經啟用。", "「國網雲端算力中心」已先行啟用"],
+        ["支持", "緯創將在 2027 年持續提供算力資源給國內新創和學研團隊。", "緯創將於 2027 年持續提供算力資源"],
+        ["矛盾", "沙崙智慧創新算力中心已經正式啟用。", "中心預計於2029年啟用"],
+        ["矛盾", "智慧創新算力中心設在高雄。", "座落於臺南沙崙人工智慧產業專區"],
+        ["矛盾", "沙崙算力中心 12 月 11 日動土，預計 2027 年啟用。", "中心預計於2029年啟用"],
+        ["證據不足", "沙崙算力中心會採用輝達最新一代的 GPU。", ""],
+        ["證據不足", "沙崙算力中心的興建經費是 150 億元。", ""],
+        ["證據不足", "沙崙當地居民反對興建算力中心。", ""],
+        ["證據不足", "台積電將出資參與沙崙算力中心。", ""],
+        ["證據不足", "國科會將在台中興建另一座同規模的算力中心。", ""]
+      ]
+    },
+    {
+      "url": "https://www.president.gov.tw/News/40523", "split": "dev",
+      "稿件標題": "賴清德談 AI 新十大建設",
+      "題目": [
+        ["支持", "政府目標在 2040 年前培訓至少 50 萬名 AI 應用人才。", "預計在2040年之前培訓至少50萬名AI創新應用人才"],
+        ["支持", "若預算通過，明年起每年有 250 億元協助中小微企業升級轉型。", "明年起每年將有250億元協助中小微企業升級轉型"],
+        ["矛盾", "AI 新十大建設的三大關鍵技術是半導體、電動車和太空。", "聚焦三大關鍵技術，包括矽光子、機器人及量子運算"],
+        ["矛盾", "政府要協助一萬家中小微企業數位升級。", "協助至少百萬家中小微企業數位升級轉型"],
+        ["證據不足", "賴清德宣布明年全面調漲工業用電價格。", ""]
+      ]
+    },
+    {
+      "url": "https://www.anthropic.com/news/piloting-a-speed-limit", "split": "held",
+      "稿件標題": "Anthropic 試行新模型等待期",
+      "題目": [
+        ["支持", "Anthropic 試行 14 天的等待期，期間新模型不能用來做能力研究。", "we would adopt a 14-day waiting period"],
+        ["支持", "試行期間，新模型只有約 0.3% 的使用量用在能力研究上。", "We estimate 0.3% of Model 8’s usage"],
+        ["支持", "Anthropic 表示，發現的違規大多輕微，而且不是故意的。", "The violations we found were generally minor and unintentional"],
+        ["支持", "等待期結束後，Anthropic 已經解除對新模型的使用限制。", "so we lifted it after the waiting period"],
+        ["支持", "Anthropic 在 12 月 3 日完成新模型的訓練。", "On December 3, we finished training a new model"],
+        ["支持", "Anthropic 認為，立法要求設置等待期是可行的。", "legislation requiring such delays could be workable and effective"],
+        ["矛盾", "Anthropic 試行的等待期長達 30 天。", "we would adopt a 14-day waiting period"],
+        ["矛盾", "等待期內，員工完全不能使用新模型。", "Model 8 became broadly available to staff for safety work"],
+        ["矛盾", "前一代模型在頭 14 天只有約 3% 的使用量用在能力研究。", "compared with 12% during the first 14 days of Model 7’s use"],
+        ["矛盾", "Anthropic 說試行期間沒有發現任何違規。", "The violations we found were generally minor and unintentional"],
+        ["矛盾", "Anthropic 對新模型的限制到現在仍然有效。", "so we lifted it after the waiting period"],
+        ["矛盾", "Anthropic 公開了未經刪節的完整內部政策。", "we’re sharing a redacted version of our internal policy"],
+        ["矛盾", "Anthropic 試行 14 天等待期，結果發現窒礙難行。", "The waiting period was practical to implement"],
+        ["證據不足", "Google DeepMind 也宣布採用同樣的 14 天等待期。", ""],
+        ["證據不足", "代號 Model 8 的新模型將在明年第一季對外發布。", ""],
+        ["證據不足", "試行期間共有 500 名研究人員受到影響。", ""]
+      ]
+    },
+    {
+      "url": "https://www.anthropic.com/news/joint-statement-cryptography", "split": "held",
+      "稿件標題": "Anthropic 與 OpenAI 就密碼學弱點發表聯合聲明",
+      "題目": [
+        ["支持", "Anthropic 和 OpenAI 的研究人員各自發現部分網路加密技術有弱點。", "separately found weaknesses in some of the cryptography that protects the internet"],
+        ["支持", "兩家公司表示，這些弱點不影響 NIST 的後量子密碼標準。", "These findings do not affect NIST’s post-quantum standards"],
+        ["支持", "Anthropic 和 OpenAI 已經把加密弱點通報美國政府。", "We promptly reported these weaknesses to the US government"],
+        ["支持", "兩家公司要把自家系統的後量子遷移提前到 2027 年上半年。", "from several years out to the first half of 2027"],
+        ["矛盾", "這些加密弱點已經對一般民眾造成立即威脅。", "they aren’t an immediate threat to the public"],
+        ["矛盾", "Anthropic 和 OpenAI 公開了找出加密弱點的方法。", "are not publishing our methods or exact discovery timelines"],
+        ["矛盾", "這些加密弱點是最近才出現的。", "have always existed"],
+        ["矛盾", "兩家公司決定放慢遷移到後量子密碼的速度。", "aggressively bringing forward the migration of our own systems"],
+        ["證據不足", "中國的研究團隊也發現了同樣的加密弱點。", ""],
+        ["證據不足", "這次發現的弱點讓比特幣價格大跌。", ""]
+      ]
+    },
+    {
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada", "split": "held",
+      "稿件標題": "OpenAI 在加拿大設辦公室",
+      "題目": [
+        ["支持", "OpenAI 將在多倫多開設新辦公室。", "a new office in Toronto"],
+        ["支持", "以 API 開發者計算，加拿大是 OpenAI 全球前十大市場之一。", "ranks among our top 10 markets globally for API developers"],
+        ["支持", "加拿大 KPMG 已經讓超過 3,000 名員工使用 ChatGPT Enterprise。", "rolled out ChatGPT Enterprise to more than 3,000 employees"],
+        ["矛盾", "OpenAI 的加拿大新辦公室設在溫哥華。", "a new office in Toronto"],
+        ["矛盾", "OpenAI 表示加拿大辦公室目前不招募員工。", "We’re hiring in Toronto"],
+        ["證據不足", "OpenAI 多倫多辦公室第一年會雇用 200 人。", ""],
+        ["證據不足", "加拿大政府出資補助 OpenAI 設立辦公室。", ""],
+        ["證據不足", "加拿大總理出席了 OpenAI 多倫多辦公室的開幕。", ""]
+      ]
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/", "split": "held",
+      "稿件標題": "Google 推出 Gemini Helium",
+      "題目": [
+        ["支持", "Gemini Helium 的定價是每百萬輸入 token 1.5 美元。", "Helium is priced at $1.50 per million input tokens"],
+        ["支持", "Gemini Helium 的上下文長度是 100 萬個 token。", "with a 1 million-token context window"],
+        ["支持", "Helium 成為新的 Gemini 代理程式的預設模型。", "making Helium the default model for the new Gemini agent"],
+        ["支持", "Google 在 12 月 23 日更新公告，加入資安用途的 Helium。", "On December 23, 2026, we updated this post"],
+        ["矛盾", "Gemini Helium 在 Gemini 應用程式裡只開放給 Ultra 訂閱者。", "Try Helium in the Gemini app for all users"],
+        ["矛盾", "Gemini Helium 的延遲和成本都比 Hydrogen 高。", "stronger performance with lower latency and cost"],
+        ["矛盾", "Helium 的輸出價格是每百萬 token 15 美元。", "$7.50 per million output tokens"],
+        ["矛盾", "Helium 的上下文長度只有 20 萬個 token。", "with a 1 million-token context window"],
+        ["證據不足", "Gemini Helium 是在台灣的資料中心訓練的。", ""],
+        ["證據不足", "Gemini Helium 已經開放原始碼。", ""],
+        ["證據不足", "Gemini Helium 推出一週就有一億人使用。", ""],
+        ["證據不足", "Gemini Helium 通過了台灣的 AI 產品驗證。", ""]
+      ]
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/quantum-computing/google-quantum-computer-mit/", "split": "held",
+      "稿件標題": "Google 與 MIT 簽下量子電腦合約",
+      "題目": [
+        ["支持", "MIT 向 Google 採購專用的量子電腦，這是 Google 量子 AI 第一份商用的在地部署合約。", "first commercial on-premises quantum computing agreement"],
+        ["支持", "MIT 的這套量子電腦明年開始安裝。", "The installation will begin next year"],
+        ["支持", "這套系統由 Google 量子 AI 負責建造、部署和維運。", "It will be built, deployed, operated, and continuously supported by Google Quantum AI"],
+        ["矛盾", "Google 賣給 MIT 的量子電腦已經安裝完成。", "The installation will begin next year"],
+        ["矛盾", "MIT 要自己負責維運這套 Google 量子電腦。", "operated, and continuously supported by Google Quantum AI"],
+        ["證據不足", "MIT 為這套量子電腦支付了 5,000 萬美元。", ""],
+        ["證據不足", "台灣大學也將採購 Google 的量子電腦。", ""],
+        ["證據不足", "MIT 的這套量子電腦有 1,000 個量子位元。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/ee59a1b4-1289-484a-9d85-b2dab393b4a4?l=ch", "split": "held",
+      "稿件標題": "國科會規劃臺灣智慧國家行動方案",
+      "題目": [
+        ["支持", "「臺灣智慧國家行動方案」由國科會負責規劃。", "「臺灣智慧國家行動方案」由國科會規劃"],
+        ["支持", "行動方案規劃十年內帶動 1,000 億美元投資。", "未來10年內透過公私協力帶動1,000億美元投資"],
+        ["矛盾", "行動方案規劃五年內帶動 1,000 億美元投資。", "未來10年內透過公私協力帶動1,000億美元投資"],
+        ["矛盾", "「臺灣智慧國家行動方案」打算建置至少 20GW 的算力基礎設施。", "建構至少2GW規模的先進算力基礎設施"],
+        ["矛盾", "「臺灣智慧國家行動方案」由數位發展部主責規劃。", "「臺灣智慧國家行動方案」由國科會規劃"],
+        ["證據不足", "立法院已經三讀通過「臺灣智慧國家行動方案」的預算。", ""],
+        ["證據不足", "日本政府也參與出資「臺灣智慧國家行動方案」。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/a8e4eddb-0c28-4bba-9228-29ebf47a5144?l=ch", "split": "held",
+      "稿件標題": "北科大團隊開發晶片矽穿孔的 AI 檢測技術",
+      "題目": [
+        ["支持", "北科大與台大團隊用深紫外光和深度學習檢測晶片裡的矽穿孔。", "深紫外光照射矽穿孔"],
+        ["支持", "這套矽穿孔檢測系統單次量測不到一秒。", "單次量測更於1秒內完成"],
+        ["支持", "矽穿孔檢測技術已經移轉給致茂電子。", "此技術已移轉予國內晶片檢測大廠致茂電子"],
+        ["支持", "這套系統能量測的最小孔徑是 0.35 微米。", "最小可量測孔徑達0.35 μm"],
+        ["矛盾", "用這套系統檢測矽穿孔時，必須先把晶片切開。", "無須剖開晶片"],
+        ["矛盾", "這項矽穿孔檢測技術還停留在學術研究，沒有技轉給業界。", "此技術已移轉予國內晶片檢測大廠致茂電子"],
+        ["矛盾", "這套矽穿孔檢測系統最多只能量到 8 微米深。", "最大量測深度達80 μm"],
+        ["證據不足", "台積電已經在產線導入這套矽穿孔檢測系統。", ""],
+        ["證據不足", "這項矽穿孔檢測技術獲得 2026 年國家發明獎。", ""],
+        ["證據不足", "致茂電子的股價因為這項技術大漲。", ""]
+      ]
+    },
+    {
+      "url": "https://openai.com/index/how-much-water-and-electricity-does-ai-use", "split": "fresh",
+      "稿件標題": "OpenAI 公布 ChatGPT 的用水與用電",
+      "題目": [
+        ["支持", "ChatGPT 一次典型查詢的用電量中位數是 0.33 瓦時。", "Median: 0.33 watt-hours"],
+        ["支持", "這份研究的資料只涵蓋 OpenAI 四分之一多一點的推論運算量。", "Our data covers just over a quarter of our inference capacity"],
+        ["支持", "公布的主要數字沒有把訓練模型的用電算進去。", "The headline numbers don’t include training"],
+        ["支持", "3 月到 7 月間，每次查詢的平均用電量下降了 27%。", "average electricity per query fell 27%"],
+        ["支持", "OpenAI 承認沒有資料能說明單一資料中心對當地供水的影響。", "Because we’ve rented capacity rather than built our own, we don’t have that data"],
+        ["矛盾", "OpenAI 公布的數字已經包含興建資料中心和製造晶片的耗能。", "The headline numbers don’t include training"],
+        ["矛盾", "這項研究統計的是 2026 年全年的查詢。", "These are figures from a single month"],
+        ["矛盾", "OpenAI 公布的碳排放數字涵蓋全球所有資料中心。", "Grid water and emissions are U.S.-only"],
+        ["矛盾", "資料中心每次查詢的平均用水量在 3 月到 7 月間不減反增。", "average water at the data center fell 49%"],
+        ["證據不足", "台灣的資料中心也參與了 OpenAI 這次的用水調查。", ""],
+        ["證據不足", "環保團體批評 OpenAI 低估了用水量。", ""],
+        ["證據不足", "OpenAI 打算在 2028 年以前全面改用再生能源。", ""]
+      ]
+    },
+    {
+      "url": "https://openai.com/index/enterprise-ai-in-2027", "split": "fresh",
+      "稿件標題": "OpenAI 公布企業使用 AI 的差距",
+      "題目": [
+        ["支持", "前段企業和一般企業的 AI 使用量差距，從 5 月的 4.9 倍擴大到 11 月的 8.1 倍。", "widened from 4.9× in May to 8.1× in November"],
+        ["支持", "到 2026 年 11 月底，代理型產品占企業輸出 token 的 76%。", "accounting for 76% of enterprise output tokens"],
+        ["支持", "Asana 用 Codex 大約兩週就完成原本預估要五年的系統轉換。", "with Codex it finished the migration in about two weeks"],
+        ["支持", "BNY 的法務團隊用 AI 代理檢查合約，審閱時間減少了 75%。", "BNY has reduced legal review time by 75%"],
+        ["矛盾", "一般企業這一年的 AI 使用量沒有成長。", "more than doubling their usage in the past year"],
+        ["矛盾", "前段企業和一般企業的差距在過去半年縮小了。", "the frontier gap widened by almost two-thirds in the past six months"],
+        ["矛盾", "代理型產品只在科技業普及，其他產業的占比都不到一半。", "agentic products generated more than half of output tokens in every industry we studied"],
+        ["矛盾", "一般企業有超過七成五的員工經常使用瀏覽器或電腦操作工具。", "just 2% at typical firms"],
+        ["證據不足", "台積電是 OpenAI 點名的前段企業之一。", ""],
+        ["證據不足", "OpenAI 將在明年調漲 ChatGPT Enterprise 的價格。", ""]
+      ]
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/green-light-traffic-reduction/", "split": "fresh",
+      "稿件標題": "Google 用 AI 協助城市調整紅綠燈",
+      "題目": [
+        ["支持", "Google 的 Green Light 計畫已經在全球超過 100 座城市使用。", "Green Light is active in over 100 cities globally"],
+        ["支持", "城市採用 Green Light 不需要另外建置新的基礎設施。", "it requires zero additional infrastructure"],
+        ["支持", "Google 用 Google 地圖匿名彙整的行車趨勢來分析車流。", "anonymized, aggregated driving trends from Google Maps"],
+        ["矛盾", "要不要採用建議由 Google 決定，城市的交通工程師無法拒絕。", "who can implement the suggestions that make sense to them"],
+        ["矛盾", "Green Light 要先在路口加裝新的感測器才能運作。", "It works entirely within a city's existing traffic systems"],
+        ["矛盾", "Green Light 是 Google 今年才推出的新計畫。", "Since launching in 2021"],
+        ["證據不足", "台北市已經加入 Google 的 Green Light 計畫。", ""],
+        ["證據不足", "Green Light 讓車禍件數減少了兩成。", ""]
+      ]
+    },
+    {
+      "url": "https://openai.com/index/global-post-election-report", "split": "fresh",
+      "稿件標題": "OpenAI 公布 2026 年選舉報告",
+      "題目": [
+        ["支持", "OpenAI 在全球封鎖了將近一萬個企圖干預選舉的帳號。", "led to nearly 10,000 account bans"],
+        ["支持", "OpenAI 這次選舉禁止在平台上刊登政治廣告。", "OpenAI prohibited political ads from running on our platform this election cycle"],
+        ["支持", "被停權的帳號大多不在美國。", "the majority of bans were outside of the United States"],
+        ["支持", "OpenAI 在圖片和音訊加上了 Google DeepMind 的 SynthID 浮水印。", "we added Google DeepMind’s SynthID"],
+        ["矛盾", "OpenAI 發現美國的選舉系統已經遭到入侵。", "we saw no instance of credible risk, actionable exposure or compromise of election infrastructure this cycle"],
+        ["矛盾", "帳號被停權，代表 ChatGPT 曾經幫助他們干預選舉。", "A ban does not mean ChatGPT responses ever helped a user plan or carry out election interference"],
+        ["矛盾", "使用者被停權後沒有申訴管道。", "we have an appeals process for any user who believes they were incorrectly banned"],
+        ["矛盾", "ChatGPT 會直接告訴選民該投給誰。", "it should never tell a voter who to support"],
+        ["證據不足", "OpenAI 在台灣查獲了三起用 AI 干預選舉的案例。", ""],
+        ["證據不足", "中選會將和 OpenAI 合作提供投票資訊。", ""]
+      ]
+    },
+    {
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra", "split": "fresh",
+      "稿件標題": "OpenAI 推出 GPT-6.3 Astra",
+      "題目": [
+        ["支持", "GPT-6.3 Astra 可以直接處理聲音，不必先轉成文字稿。", "can process sound directly as tokens"],
+        ["支持", "ChatGPT Plus、Pro 和 Business 使用者能用的 GPT-6.3 Astra 額度是 GPT-6.2 Astra 的三倍。", "increasing GPT-6.3 Astra usage by 3x compared to GPT-6.2 Astra"],
+        ["支持", "審查者在將近五分之四的比較中，偏好 GPT-6.3 Astra 做的網站勝過 GPT-6.2 Astra。", "nearly four out of five comparisons"],
+        ["支持", "OpenAI 把 API 的標準與快速模式都提速 25%。", "serve both standard and fast modes by 25%"],
+        ["矛盾", "GPT-6.3 Astra 只能靠逐字稿理解影片裡的聲音。", "can process sound directly as tokens"],
+        ["矛盾", "GPT-6.3 Astra 在 Terminal-Bench 4.1 的分數輸給 Claude Fable 5.2。", "scores higher than both Gemini 4 Neon and Claude Fable 5.2"],
+        ["矛盾", "GPT-6.3 Astra 每項任務的成本比 Claude Fable 5.2 還貴。", "at one-tenth of Fable’s cost per task"],
+        ["證據不足", "GPT-6.3 Astra 的訓練花了超過十億美元。", ""],
+        ["證據不足", "蘋果會把 GPT-6.3 Astra 內建到下一代 iPhone。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/7d65187e-d66f-454d-8923-ee5ce5692103?l=ch", "split": "fresh",
+      "稿件標題": "2026 AI 創新獎頒獎",
+      "題目": [
+        ["支持", "今年的 AI 創新獎收到 435 件提案，最後選出三隊。", "本屆共收到435件提案，其中涵蓋許多由團隊與醫療場域共同提出，最終選出3隊"],
+        ["支持", "今年競賽的主題鎖定智慧醫療。", "今年競賽精準聚焦「智慧醫療」主題"],
+        ["支持", "仲智數位健康開發的是協助判讀胰臟癌影像的工具。", "「仲智數位健康股份有限公司」開發胰臟癌影像輔助判讀工具"],
+        ["矛盾", "今年 AI 創新獎的提案件數比首屆還多。", "吸引近1,500件提案"],
+        ["矛盾", "AI 創新獎的獎金全部由國科會出。", "由企業贊助獎金、提出選題領域與育成計畫"],
+        ["矛盾", "高雄大學團隊得獎的作品是胰臟癌影像判讀。", "「國立高雄大學人工智慧研究中心」以AI辨識及夾取醫療器具"],
+        ["證據不足", "三組得獎團隊各拿到 100 萬元獎金。", ""],
+        ["證據不足", "胰臟癌判讀工具已經取得衛福部的醫療器材許可。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/5302c3c4-e418-44eb-a352-9b329d0b8019?l=ch", "split": "fresh",
+      "稿件標題": "台大團隊開發高能效 AI 學習晶片",
+      "題目": [
+        ["支持", "第一代晶片採用 40 奈米製程。", "採40奈米製程"],
+        ["支持", "第一代晶片同時支援 Transformer 的推論和訓練加速。", "首顆同時支援Transformer推論與訓練加速的學習處理器"],
+        ["支持", "第二代晶片的最高能量效率是 157 TOPS/W。", "晶片最高能量效率達157 TOPS/W"],
+        ["支持", "下一代晶片已經在今年 10 月用 16 奈米製程下線。", "下一代晶片已於2026年10月採16奈米製程下線"],
+        ["矛盾", "團隊的第二代晶片仍然要靠反向傳播來訓練。", "不必保存完整的反向傳播資訊"],
+        ["矛盾", "下一代晶片還在設計階段，尚未下線。", "下一代晶片已於2026年10月採16奈米製程下線"],
+        ["矛盾", "這項研究成果發表在 2026 年的 VLSI 研討會。", "相關成果已發表於2024年及2025年"],
+        ["證據不足", "聯發科已經取得這項晶片技術的授權。", ""],
+        ["證據不足", "這款晶片預計 2027 年量產。", ""]
+      ]
+    },
+    {
+      "url": "https://www.nstc.gov.tw/folksonomy/detail/27017634-1807-44b7-b299-d795dab6f372?l=ch", "split": "fresh",
+      "稿件標題": "國科會召開第 24 次委員會議",
+      "題目": [
+        ["支持", "數發部的 GPU 算力池已經協助 342 家資服業者使用。", "目前已協助342家資服業者使用"],
+        ["支持", "「落雨小幫手」的雨量預警時間已經延長到 6 小時。", "再延長至6小時"],
+        ["支持", "災害情資網整合了超過 700 類防救災圖資。", "「災害情資網」整合超過700類防救災圖資"],
+        ["矛盾", "全災害兵棋台還沒有任何政府單位使用。", "已有超過30個政府單位使用"],
+        ["矛盾", "「火金姑」語音問答服務只支援國語。", "推出「火金姑」國語及臺語語音問答服務"],
+        ["矛盾", "科學技術白皮書草案涵蓋的是民國 114 年到 117 年。", "「科學技術白皮書（民國116年至119年）」草案"],
+        ["證據不足", "數發部明年的 AI 預算增加到 200 億元。", ""],
+        ["證據不足", "輝達將在台灣設立災害預警研究中心。", ""]
+      ]
+    }
+  ]
+}
