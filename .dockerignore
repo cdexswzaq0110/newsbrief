@@ -3,9 +3,13 @@
 !newsbrief/
 !newsbrief/*.py
 !newsbrief/desk.html
+!newsbrief/check.html
+!newsbrief/dashboard.html
 !newsbrief/metrics.sql
+!newsbrief/ledger.sql
 !evaluation/
 !evaluation/*.py
+!evaluation/ai_claims.json
 !.runtime/
 !.runtime/releases/
 !.runtime/releases/*/
@@ -15,3 +19,7 @@
 !.runtime/releases/*/classifier.npz
 !.runtime/releases/*/bge/
 !.runtime/releases/*/bge/**
+!.runtime/releases/*/claim/
+!.runtime/releases/*/claim/**
+!.runtime/releases/*/e5/
+!.runtime/releases/*/e5/**
