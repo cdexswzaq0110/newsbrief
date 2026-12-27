@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NewsBrief • 編輯台</title>
+<title>NewsBrief • 舊聞背景</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;background:#faf9f5;color:#192f39;font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif;padding:0 4% 36px}
 header,h2,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header{border-bottom:3px solid;padding:15px 0}strong{font: bold 32px Georgia,serif}small,time{color:#516674;font-size:14px}
+nav{display:flex;gap:6px;margin-right:auto;padding-left:14px}nav a{padding:5px 14px;border-radius:99px;text-decoration:none;color:inherit}nav a[aria-current]{background:#075f54;color:#fff}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);padding:22px 0 6px}h2{font-size:21px;border-bottom:1px solid #bcc8c5;padding-bottom:11px}
 main{display:grid;grid-template-columns: 36% 1fr;gap:5%;margin-top:28px}
 button,textarea{font:inherit;border:1px solid #90aaa8;padding:7px 13px;border-radius:5px;background:white;color:inherit;cursor:pointer}
@@ -17,7 +18,7 @@ form .row{margin:10px 0}h3{font-size:18px;color:#075f54;margin:20px 0 5px}#state
 #status,.warning{color:#93400f}#items{max-height:65vh;overflow:auto;padding-right:8px}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:25px}#items{max-height:260px}body{font-size:16px}}
 </style></head><body>
-<header><strong>NewsBrief</strong><small>新聞編輯台　／　線索與背景分開核對</small></header>
+<header><strong>NewsBrief</strong><nav aria-label="功能"><a href="/">查證台</a><a href="/archive" aria-current="page">舊聞背景</a><a href="/dashboard">總覽</a></nav><small>線索與背景分開核對</small></header>
 <h1>這則消息，有哪些舊報導可以查？</h1>
 <p>點一則標題或自己輸入線索。先看來源與日期，再決定哪些背景可以採用。</p>
 <small id="archive"></small>

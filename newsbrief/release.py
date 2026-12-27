@@ -1,4 +1,4 @@
-"""離線建立不可覆寫的新聞庫、向量與分類器版本。"""
+"""離線建立不可覆寫的版本包：新聞庫、向量、分類器，以及查證用的兩個模型。"""
 import argparse
 import json
 import shutil
@@ -7,7 +7,7 @@ from pathlib import Path
 import duckdb
 import numpy as np
 from .classify import DeskClassifier
-from .config import DB, EMBED_MODEL, RUNTIME, SEARCH, CLASSIFIER_C, SECOND_AT
+from .config import CLAIM_MODEL, DB, EMBED_MODEL, MULTILINGUAL_MODEL, RUNTIME, SEARCH, CLASSIFIER_C, SECOND_AT
 from .retrieve import Embedder, Retriever, file_hash, load_articles, vector_key
 
 
@@ -24,6 +24,9 @@ def build(target):
     target.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(DB, target / "news.duckdb")
     shutil.copytree(EMBED_MODEL, target / "bge", ignore=shutil.ignore_patterns(".cache", "*.md"))
+    if (CLAIM_MODEL / "exam.json").exists():             # 判斷關係的模型和找原文的模型要一起換，不能只換一個
+        shutil.copytree(CLAIM_MODEL, target / "claim")
+        shutil.copytree(MULTILINGUAL_MODEL, target / "e5", ignore=shutil.ignore_patterns(".cache", "*.md"))
     with duckdb.connect(str(target / "news.duckdb"), read_only=True) as con:
         if con.execute("""SELECT count(*) FROM related r
             LEFT JOIN articles a ON a.id=r.src LEFT JOIN articles b ON b.id=r.dst

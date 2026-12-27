@@ -13,6 +13,9 @@ RUNTIME = Path(os.getenv("NEWS_RUNTIME", ROOT / ".runtime"))
 RESULTS = Path(os.getenv("NEWS_RESULTS", RUNTIME / "evaluations" / uuid4().hex))
 EMBED_MODEL = ROOT / "models/bge-small-zh-v1.5"
 LLM_MODEL = ROOT / "models/Qwen2.5-1.5B-Instruct"
+MULTILINGUAL_MODEL = ROOT / "models/e5-small"   # 查證用：中文主張找英文公告
+CLAIM_MODEL = Path(os.getenv("NEWS_CLAIM_MODEL", ROOT / "models/claim-nli"))   # 查證用：判斷支持、矛盾或證據不足。訓練中的候選模型用環境變數指定
+EXAM_FALSE_SUPPORT, EXAM_ERROR = 3 / 44, 17 / 74  # 新考卷的錯誤支持率和總錯誤率，監控拿來當平常的水準
 
 SEED = 42
 # 用時間切資料：較早的調參數，較新的只用來報告成績
