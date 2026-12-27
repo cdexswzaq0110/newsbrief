@@ -1,0 +1,62 @@
+# 查證紀錄本：公告版本、系統判定、記者覆核。
+# 為什麼不用 DuckDB 檔案：收公告的排程和查證台會同時寫入，DuckDB 一次只能有一個程式寫。
+# 密碼放在 Secret newsbrief-db，由 deploy/local.ps1 隨機產生，不寫進檔案。
+apiVersion: v1
+kind: Service
+metadata:
+  name: newsbrief-db
+spec:
+  clusterIP: None                    # 不做負載平衡，直接連到唯一的那個資料庫
+  selector: {app: newsbrief-db}
+  ports:
+    - {port: 5432}
+---
+apiVersion: apps/v1
+kind: StatefulSet                    # 和 Deployment 的差別：名字固定、硬碟固定，重開還是同一份資料
+metadata:
+  name: newsbrief-db
+spec:
+  serviceName: newsbrief-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: newsbrief-db
+  template:
+    metadata:
+      labels:
+        app: newsbrief-db
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsUser: 70, runAsGroup: 70, fsGroup: 70, runAsNonRoot: true}
+      containers:
+        - name: postgres
+          image: postgres:17-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          env:
+            - {name: POSTGRES_DB, value: newsbrief}
+            - {name: PGDATA, value: /var/lib/postgresql/data/pgdata}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: newsbrief-db, key: password}
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/postgresql/data}
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          readinessProbe:
+            exec: {command: [pg_isready, -U, postgres, -d, newsbrief]}
+            periodSeconds: 5
+          livenessProbe:
+            exec: {command: [pg_isready, -U, postgres, -d, newsbrief]}
+            periodSeconds: 30
+            timeoutSeconds: 5
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi

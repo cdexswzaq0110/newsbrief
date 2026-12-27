@@ -105,6 +105,7 @@ def test_feedback_and_privacy(tmp_path, monkeypatch):
         return dict(lead=lead, request_id="a"*12, desks=[dict(name="科技")], points=[], articles=[], seconds=0.12)
     fake = SimpleNamespace(run=run, retriever=SimpleNamespace(articles=frame()))
     monkeypatch.setattr(api, "NewsBrief", lambda **kwargs: fake)
+    monkeypatch.setattr(api, "open_fact_desk", lambda: None)
     monkeypatch.setattr(api, "LOG", tmp_path / "desk.duckdb")
     monkeypatch.setattr(api, "RUNTIME", tmp_path)
     with TestClient(api.app) as client:

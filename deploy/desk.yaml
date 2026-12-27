@@ -33,11 +33,16 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
+          env:
+            - name: NEWS_DATABASE_URL
+              valueFrom:
+                secretKeyRef: {name: newsbrief-db, key: url}
+            - {name: NEWS_THREADS, value: "4"}   # 和下面的 CPU 上限一樣。不設的話，程式會照整台機器的核心數開，反而互搶變慢
           volumeMounts:
             - {name: state, mountPath: /state}
           resources:
-            requests: {cpu: 500m, memory: 1Gi}
-            limits: {cpu: "2", memory: 3Gi}
+            requests: {cpu: "1", memory: 2Gi}
+            limits: {cpu: "4", memory: 4Gi}
           startupProbe:
             httpGet: {path: /health, port: 8080}
             periodSeconds: 5
@@ -95,3 +100,70 @@ spec:
             - name: state
               persistentVolumeClaim:
                 claimName: newsbrief-state
+---
+# 每小時檢查官方公告：清單上的看有沒有被改過，再加上 RSS 最近兩天的新公告
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: newsbrief-sources
+spec:
+  schedule: "7 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 900
+      template:
+        spec:
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true}
+          restartPolicy: Never
+          containers:
+            - name: collect
+              image: newsbrief:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "newsbrief.sources", "--days", "2"]
+              env:
+                - name: NEWS_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef: {name: newsbrief-db, key: url}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: 500m, memory: 512Mi}
+---
+# 每小時收完公告後 15 分鐘，檢查來源、內容、答案和速度有沒有變差。有變化才通知，恢復也通知一次
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: newsbrief-monitor
+spec:
+  schedule: "22 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0                             # 紅燈時程式會用「失敗」結束，不需要重跑
+      activeDeadlineSeconds: 300
+      template:
+        spec:
+          automountServiceAccountToken: false
+          securityContext: {runAsNonRoot: true}
+          restartPolicy: Never
+          containers:
+            - name: monitor
+              image: newsbrief:v1
+              imagePullPolicy: IfNotPresent
+              command: ["python", "-m", "newsbrief.monitor", "--notify"]
+              env:
+                - name: NEWS_DATABASE_URL
+                  valueFrom:
+                    secretKeyRef: {name: newsbrief-db, key: url}
+                - name: NEWS_ALERT_WEBHOOK        # 通知要送去哪個網址。沒設定就只寫進紀錄和總覽頁
+                  valueFrom:
+                    secretKeyRef: {name: newsbrief-alerts, key: webhook, optional: true}
+              resources:
+                requests: {cpu: 50m, memory: 128Mi}
+                limits: {cpu: 500m, memory: 512Mi}

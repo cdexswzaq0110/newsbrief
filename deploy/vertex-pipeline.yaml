@@ -1,0 +1,300 @@
+# PIPELINE DEFINITION
+# Name: newsbrief-claims
+# Description: train, export, exam, package, gate
+components:
+  comp-careful:
+    executorLabel: exec-careful
+  comp-exam:
+    executorLabel: exec-exam
+  comp-export:
+    executorLabel: exec-export
+  comp-gate:
+    executorLabel: exec-gate
+  comp-mix:
+    executorLabel: exec-mix
+  comp-release:
+    executorLabel: exec-release
+  comp-second:
+    executorLabel: exec-second
+  comp-sharp:
+    executorLabel: exec-sharp
+deploymentSpec:
+  executors:
+    exec-careful:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/careful-6f56e85abcd1/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.train_claims --epochs 2 --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/careful-6f56e85abcd1\n\
+          mkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/careful-6f56e85abcd1\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/careful-6f56e85abcd1/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          accelerator:
+            count: '1'
+            resourceCount: '1'
+            resourceType: NVIDIA_TESLA_T4
+            type: NVIDIA_TESLA_T4
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-exam:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/exam-a52599039592/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.eval_claims desk --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/exam-a52599039592\
+          \ --than results/claims/desk-dev.json\nmkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/exam-a52599039592\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/exam-a52599039592/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-export:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.export_claims /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4\
+          \ --second /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/second-b1473f275137\
+          \ --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          mkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-gate:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/gate-6d10633ab960/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.gate /gcs/YOUR-BUCKET/newsbrief/runtime/releases/v3\
+          \ --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/gate-6d10633ab960/gate.json\n\
+          mkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/gate-6d10633ab960\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/gate-6d10633ab960/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-mix:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.train_claims --average /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/sharp-020f7f37453b\
+          \ /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/careful-6f56e85abcd1 --out\
+          \ /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4\nmkdir -p\
+          \ /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4\necho \"\
+          {\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-release:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/release-6a5b6fafb7c9/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m newsbrief.release v3\nmkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/release-6a5b6fafb7c9\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/release-6a5b6fafb7c9/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-second:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/second-b1473f275137/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.second_opinion train /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/mix-799dd97f9cc4\
+          \ --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/second-b1473f275137\n\
+          mkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/second-b1473f275137\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/second-b1473f275137/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          accelerator:
+            count: '1'
+            resourceCount: '1'
+            resourceType: NVIDIA_TESLA_T4
+            type: NVIDIA_TESLA_T4
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+    exec-sharp:
+      container:
+        args:
+        - "set -e\nbegan=$(date +%s)\nif [ -f /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/sharp-020f7f37453b/done.json\
+          \ ]; then echo \u6CBF\u7528\u4E0A\u6B21\u7684\u7D50\u679C; exit 0; fi\n\
+          ln -sfn /gcs/YOUR-BUCKET/newsbrief/data data\nln -sfn /gcs/YOUR-BUCKET/newsbrief/models\
+          \ models\nmkdir -p results/claims\ncp /gcs/YOUR-BUCKET/newsbrief/runtime/ledger.duckdb\
+          \ /tmp/ledger.duckdb\ncp /gcs/YOUR-BUCKET/newsbrief/results/claims/desk-dev.json\
+          \ results/claims/desk-dev.json\nexport NEWS_RUNTIME=/gcs/YOUR-BUCKET/newsbrief/runtime\
+          \ NEWS_DATABASE_URL=/tmp/ledger.duckdb NEWS_CLAIM_MODEL=/gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/export-8f06075ea8bc\n\
+          python -m evaluation.train_claims --no-unrelated --epochs 2 --out /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/sharp-020f7f37453b\n\
+          mkdir -p /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/sharp-020f7f37453b\n\
+          echo \"{\\\"seconds\\\": $(($(date +%s) - began))}\" > /gcs/YOUR-BUCKET/newsbrief/runtime/pipeline/sharp-020f7f37453b/done.json"
+        command:
+        - sh
+        - -c
+        image: asia-east1-docker.pkg.dev/YOUR-PROJECT/newsbrief/train:v3
+        resources:
+          accelerator:
+            count: '1'
+            resourceCount: '1'
+            resourceType: NVIDIA_TESLA_T4
+            type: NVIDIA_TESLA_T4
+          cpuLimit: 8.0
+          memoryLimit: 32.0
+          resourceCpuLimit: '8'
+          resourceMemoryLimit: 32G
+pipelineInfo:
+  description: train, export, exam, package, gate
+  name: newsbrief-claims
+root:
+  dag:
+    tasks:
+      careful:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-careful
+        taskInfo:
+          name: "\u8A13\u7DF4\uFF1A\u4E0D\u6703\u88AB\u4E0D\u76F8\u5E72\u6BB5\u843D\
+            \u9A19\u7684\u6A21\u578B"
+      exam:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-exam
+        dependentTasks:
+        - export
+        taskInfo:
+          name: "\u7AEF\u5230\u7AEF\u8003\u8A66\uFF0C\u548C\u73FE\u4EFB\u7248\u672C\
+            \u6BD4"
+      export:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-export
+        dependentTasks:
+        - mix
+        - second
+        taskInfo:
+          name: "\u8F49\u6210 CPU \u80FD\u8DD1\u7684\u6A94\u6848\u4E26\u6821\u6E96"
+      gate:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-gate
+        dependentTasks:
+        - release
+        taskInfo:
+          name: "\u95DC\u5361\uFF1A\u56FA\u5B9A\u8003\u984C\u91CD\u8003\uFF0C\u6C92\
+            \u904E\u5C31\u505C"
+      mix:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-mix
+        dependentTasks:
+        - careful
+        - sharp
+        taskInfo:
+          name: "\u628A\u5169\u500B\u6A21\u578B\u5E73\u5747"
+      release:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-release
+        dependentTasks:
+        - exam
+        taskInfo:
+          name: "\u6253\u5305\u6210\u4E0D\u80FD\u6539\u7684\u7248\u672C"
+      second:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-second
+        dependentTasks:
+        - mix
+        taskInfo:
+          name: "\u8A13\u7DF4\u7B2C\u4E8C\u610F\u898B\uFF1A\u5206\u8FA8\u8AAA\u6CD5\
+            \u76F8\u53CD\u548C\u6839\u672C\u6C92\u63D0"
+      sharp:
+        cachingOptions:
+          enableCache: true
+        componentRef:
+          name: comp-sharp
+        taskInfo:
+          name: "\u8A13\u7DF4\uFF1A\u64C5\u9577\u6293\u77DB\u76FE\u7684\u6A21\u578B"
+schemaVersion: 2.1.0
+sdkVersion: kfp-2.14.6

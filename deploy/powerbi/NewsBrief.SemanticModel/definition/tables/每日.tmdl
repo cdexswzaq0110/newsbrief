@@ -1,0 +1,116 @@
+table '每日'
+
+	measure '查證句數' =
+			SUM('每日'[claims])
+		formatString: #,0
+
+	measure '最近7天句數' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN CALCULATE(SUM('每日'[claims]), '每日'[day] > __end - 7, '每日'[day] <= __end)
+		formatString: #,0
+
+	measure '前7天句數' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN CALCULATE(SUM('每日'[claims]), '每日'[day] > __end - 14, '每日'[day] <= __end - 7)
+		formatString: #,0
+
+	measure '擋下的錯' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN CALCULATE(SUM('每日'[caught]), '每日'[day] > __end - 7, '每日'[day] <= __end) + 0
+		formatString: #,0
+
+	measure '看過的句數' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN CALCULATE(SUM('每日'[reviewed]), '每日'[day] > __end - 7, '每日'[day] <= __end)
+		formatString: #,0
+
+	measure '記者同意率' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN DIVIDE(CALCULATE(SUM('每日'[agreed]), '每日'[day] > __end - 7, '每日'[day] <= __end), [看過的句數])
+		formatString: 0%
+
+	measure '亂背書' =
+			VAR __end = CALCULATE(MAX('每日'[day]), ALL('每日'))
+			RETURN CALCULATE(SUM('每日'[false_support]), '每日'[day] > __end - 7, '每日'[day] <= __end) + 0
+		formatString: #,0
+
+	measure '使用說明' =
+			VAR __change = DIVIDE([最近7天句數] - [前7天句數], [前7天句數])
+			RETURN "到 " & FORMAT(MAX('每日'[day]), "m/d") & " 為止的 7 天，比再前 7 天" & IF(__change >= 0, "多 ", "少 ") & FORMAT(ABS(__change), "0%")
+
+	measure '擋錯說明' =
+			"刊登前找到和官方原文相反的說法，記者也確認了"
+
+	measure '信任說明' =
+			"記者親自看過 " & [看過的句數] & " 句，這是同意系統的比例"
+
+	measure '背書說明' =
+			"系統說有根據，記者看過卻不是。越少越好"
+
+	measure '結論' =
+			VAR __trouble = COUNTROWS('警報')
+			VAR __worst = MAXX(TOPN(1, '警報', IF('警報'[level] = "紅", 1, 2), ASC), '警報'[message])
+			RETURN IF(__trouble > 0,
+			    "！有 " & __trouble & " 件事要處理。最急的是：" & __worst & "。",
+			    "✓ 一切正常。最近 7 天查了 " & [最近7天句數] & " 句，刊登前找出 " & [擋下的錯] & " 個錯。")
+
+	measure '燈號顏色' =
+			SWITCH(TRUE(),
+			    COUNTROWS(FILTER('警報', '警報'[level] = "紅")) > 0, "#A3261D",
+			    COUNTROWS('警報') > 0, "#8A5200",
+			    "#0B6B45")
+
+	column day
+		dataType: dateTime
+		formatString: yyyy/m/d
+		summarizeBy: none
+		sourceColumn: day
+
+	column claims
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: claims
+
+	column reviewed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: reviewed
+
+	column agreed
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: agreed
+
+	column caught
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: caught
+
+	column false_support
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: false_support
+
+	column week
+		dataType: dateTime
+		formatString: m/d
+		summarizeBy: none
+		sourceColumn: week
+
+	partition '每日' = m
+		mode: import
+		source =
+				let
+				    來源 = if 資料庫主機 = "" then
+				        Table.FromRows(Json.Document("[[""2026-11-01"", 7, 5, 5, 2, 0], [""2026-11-02"", 15, 6, 5, 1, 0], [""2026-11-03"", 18, 8, 6, 4, 1], [""2026-11-04"", 20, 12, 10, 3, 0], [""2026-11-05"", 16, 9, 6, 0, 0], [""2026-11-06"", 31, 16, 16, 2, 0], [""2026-11-07"", 2, 0, 0, 0, 0], [""2026-11-08"", 8, 3, 1, 0, 1], [""2026-11-09"", 35, 15, 13, 4, 0], [""2026-11-10"", 14, 9, 7, 2, 0], [""2026-11-11"", 19, 10, 9, 1, 0], [""2026-11-12"", 23, 15, 14, 4, 0], [""2026-11-13"", 21, 10, 8, 3, 0], [""2026-11-14"", 5, 3, 3, 2, 0], [""2026-11-15"", 5, 3, 1, 0, 1], [""2026-11-16"", 28, 17, 11, 6, 0], [""2026-11-17"", 34, 19, 14, 7, 0], [""2026-11-18"", 17, 7, 7, 3, 0], [""2026-11-19"", 24, 18, 14, 5, 1], [""2026-11-20"", 41, 20, 17, 3, 0], [""2026-11-21"", 6, 0, 0, 0, 0], [""2026-11-22"", 3, 1, 1, 1, 0], [""2026-11-23"", 26, 11, 7, 3, 2], [""2026-11-24"", 44, 14, 8, 1, 0], [""2026-11-25"", 30, 14, 12, 4, 1], [""2026-11-26"", 21, 8, 7, 1, 1], [""2026-11-27"", 22, 16, 13, 1, 0], [""2026-11-28"", 6, 3, 2, 0, 0], [""2026-11-29"", 8, 2, 1, 1, 0], [""2026-11-30"", 36, 16, 11, 1, 0], [""2026-12-01"", 41, 17, 14, 5, 0], [""2026-12-02"", 57, 27, 22, 4, 0], [""2026-12-03"", 33, 19, 13, 4, 2], [""2026-12-04"", 41, 23, 19, 9, 1], [""2026-12-05"", 9, 7, 4, 2, 1], [""2026-12-06"", 2, 1, 0, 0, 1], [""2026-12-07"", 33, 9, 6, 2, 1], [""2026-12-08"", 39, 24, 19, 7, 2], [""2026-12-09"", 34, 15, 13, 5, 0], [""2026-12-10"", 31, 19, 15, 0, 2], [""2026-12-11"", 41, 17, 16, 6, 0], [""2026-12-12"", 3, 1, 0, 0, 0], [""2026-12-13"", 6, 1, 1, 0, 0], [""2026-12-14"", 45, 24, 21, 2, 0], [""2026-12-15"", 54, 30, 21, 5, 3], [""2026-12-16"", 29, 16, 13, 3, 1], [""2026-12-17"", 42, 27, 24, 9, 0], [""2026-12-18"", 31, 14, 12, 3, 0], [""2026-12-19"", 10, 4, 3, 1, 0], [""2026-12-20"", 12, 6, 6, 4, 0], [""2026-12-21"", 60, 24, 20, 6, 1], [""2026-12-22"", 46, 22, 14, 1, 1], [""2026-12-23"", 27, 11, 7, 2, 2], [""2026-12-24"", 32, 16, 14, 3, 0], [""2026-12-25"", 31, 19, 16, 4, 1], [""2026-12-26"", 5, 3, 2, 1, 0]]"), {"day", "claims", "reviewed", "agreed", "caught", "false_support"})
+				    else
+				        Table.SelectColumns(PostgreSQL.Database(資料庫主機, "newsbrief"){[Schema = "public", Item = "daily"]}[Data], {"day", "claims", "reviewed", "agreed", "caught", "false_support"}),
+				    型別 = Table.TransformColumnTypes(來源, {{"day", type date}, {"claims", Int64.Type}, {"reviewed", Int64.Type}, {"agreed", Int64.Type}, {"caught", Int64.Type}, {"false_support", Int64.Type}}),
+				    週 = Table.AddColumn(型別, "week", each Date.StartOfWeek([day], Day.Monday), type date)
+				in
+				    週
