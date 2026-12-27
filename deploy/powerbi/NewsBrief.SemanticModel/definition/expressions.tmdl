@@ -1,0 +1,2 @@
+/// 留空就用內嵌的模擬資料；填入主機（例 127.0.0.1:5432）就讀真的 PostgreSQL
+expression 資料庫主機 = "" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=false]

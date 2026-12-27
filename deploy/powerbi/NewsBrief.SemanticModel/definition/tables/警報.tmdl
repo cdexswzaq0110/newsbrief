@@ -1,0 +1,29 @@
+table '警報'
+
+	column level
+		dataType: string
+		summarizeBy: none
+		sourceColumn: level
+
+	column message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: message
+
+	column opened
+		dataType: dateTime
+		formatString: m/d hh:nn
+		summarizeBy: none
+		sourceColumn: opened
+
+	partition '警報' = m
+		mode: import
+		source =
+				let
+				    來源 = if 資料庫主機 = "" then
+				        Table.FromRows(Json.Document("[]"), {"level", "message", "opened"})
+				    else
+				        Table.SelectColumns(PostgreSQL.Database(資料庫主機, "newsbrief"){[Schema = "public", Item = "open_alerts"]}[Data], {"level", "message", "opened"}),
+				    型別 = Table.TransformColumnTypes(來源, {{"level", type text}, {"message", type text}, {"opened", type datetime}})
+				in
+				    型別

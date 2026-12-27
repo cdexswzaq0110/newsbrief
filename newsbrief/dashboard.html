@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsBrief • 總覽</title><link rel="icon" href="data:,">
+<style>
+:root{--ink:#192f39;--soft:#516674;--line:#d4dedb;--main:#075f54;--paper:#faf9f5}
+.綠{--tone:#0b6b45;--wash:#e4f1ea}.黃{--tone:#8a5200;--wash:#fbf0d9}.紅{--tone:#a3261d;--wash:#fae7e4}.灰{--tone:#5d6b74;--wash:#eef1f1}
+*{box-sizing:border-box}body{margin:auto;max-width:1240px;background:var(--paper);color:var(--ink);font:17px/1.7 system-ui,"Microsoft JhengHei",sans-serif;padding:0 4% 48px}
+h1,h2,p,ul,table{margin:0;padding:0}a{color:#126359}
+header{display:flex;align-items:center;gap:24px;flex-wrap:wrap;border-bottom:3px solid;padding:14px 0}
+header strong{font:bold 32px Georgia,serif}nav{display:flex;gap:6px}nav a{padding:5px 14px;border-radius:99px;text-decoration:none;color:inherit}
+nav a[aria-current]{background:var(--main);color:#fff}header small{margin-left:auto}
+small,.meta{color:var(--soft);font-size:14px}
+.demo{background:#fff;border:1px dashed #b98a2e;border-radius:8px;padding:8px 16px;margin-top:18px;font-size:15px}
+.state{display:flex;align-items:center;gap:22px;background:var(--wash);border-radius:12px;padding:22px 26px;margin:20px 0}
+.light{flex:none;width:58px;height:58px;border-radius:50%;background:var(--tone);color:#fff;font:700 32px/58px system-ui;text-align:center}
+h1{font-size:clamp(22px,2.6vw,31px);line-height:1.4}
+.numbers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.numbers div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.numbers h2{font-size:16px;font-weight:600;color:var(--soft)}
+.numbers b{font-size:46px;line-height:1.25;font-weight:700}.numbers b+span{font-size:17px;margin-left:6px}.numbers p{font-size:14px;color:var(--soft);line-height:1.55}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;margin-top:30px;align-items:start}
+section>h2{font-size:20px;border-bottom:1px solid #bcc8c5;padding-bottom:8px;margin-bottom:14px}
+#chart{position:relative}svg{display:block;width:100%;height:auto;overflow:visible}svg text{font:13px system-ui,"Microsoft JhengHei",sans-serif;fill:var(--soft)}svg .value{font-size:15px;font-weight:600;fill:var(--ink)}
+.tip{position:absolute;background:var(--ink);color:#fff;border-radius:6px;padding:6px 11px;font-size:14px;line-height:1.5;pointer-events:none;transform:translate(-50%,-112%);white-space:nowrap}
+.todo{border-left:6px solid var(--tone);background:#fff;border-radius:8px;padding:12px 16px;margin-bottom:12px}.todo b{display:block}
+.calm{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}td,th{border-bottom:1px solid var(--line);padding:7px 10px 7px 0;text-align:left;vertical-align:top}
+td:first-child{white-space:nowrap;color:var(--tone);font-weight:700}
+@media(max-width:900px){.numbers{grid-template-columns:1fr 1fr}main{grid-template-columns:1fr}}
+@media(max-width:480px){.numbers div{padding:12px 13px}.numbers b{font-size:36px}.state{padding:16px;gap:14px}.light{width:44px;height:44px;font-size:24px;line-height:44px}header small{margin-left:0}}
+</style></head><body>
+<header><strong>NewsBrief</strong><nav aria-label="功能"><a href="/">查證台</a><a href="/archive">舊聞背景</a><a href="/dashboard" aria-current="page">總覽</a></nav><small id="updated"></small></header>
+<p class="demo" id="demo" hidden><b>示範畫面。</b>下面的使用紀錄是模擬出來的，不是真實成果。</p>
+<div id="state" class="state 灰" role="status"><span class="light" aria-hidden="true">…</span><h1>讀取中</h1></div>
+<div class="numbers" id="numbers"></div>
+<main>
+<section><h2>每週查了幾句</h2><div id="chart"></div><p class="meta" id="chart-note"></p></section>
+<section><h2>要處理的事</h2><div id="todo"></div></section>
+</main>
+<p class="meta" style="margin-top:22px">還沒量到的：記者省下多少時間、刊登後的更正有沒有變少。要請記者實際試用幾週才知道。</p>
+<details><summary>給工程師看的九項檢查</summary><table><tbody id="checks"></tbody></table></details>
+<script>
+const el=id=>document.getElementById(id)
+const add=(parent,tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;parent.append(n);return n}
+const ICON={綠:'✓',黃:'!',紅:'✕',灰:'–'}
+const day=x=>{const d=new Date(x);return d.getMonth()+1+'/'+d.getDate()}
+const when=x=>new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})
+const draw=(parent,tag,attrs,text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text!=null)n.textContent=text;parent.append(n);return n}
+function chart(weeks){
+ const box=el('chart');box.replaceChildren();if(!weeks.length){add(box,'p','還沒有使用紀錄。','calm');return}
+ const W=640,H=270,bottom=234,top=26,step=W/Math.max(weeks.length,4),width=Math.min(step-22,56),most=Math.max(...weeks.map(w=>w.claims),1)
+ const nice=[10,20,50,100,200,300,400,500,800,1000,2000,5000,1e4,1e5].find(x=>x>=most),y=v=>bottom-(bottom-top)*v/nice
+ const s=draw(box,'svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'每週查證句數長條圖，數字列在下面的表格'})
+ for(const v of [nice/2,nice]){draw(s,'line',{x1:0,x2:W,y1:y(v),y2:y(v),stroke:'#e2e9e6'});draw(s,'text',{x:0,y:y(v)-5},v)}
+ const now=new Date();now.setHours(0,0,0,0);now.setDate(now.getDate()-(now.getDay()+6)%7)
+ weeks.forEach((w,i)=>{
+  const x=i*step+(step-width)/2,h=Math.max(bottom-y(w.claims),1),partial=i===weeks.length-1&&new Date(w.week+'T00:00')>=now,r=Math.min(4,h)
+  const bar=draw(s,'path',{d:`M${x},${bottom}v${-(h-r)}q0,${-r} ${r},${-r}h${width-2*r}q${r},0 ${r},${r}v${h-r}z`,fill:partial?'#a9cfc7':'#075f54'})
+  draw(s,'text',{x:x+width/2,y:bottom+20,'text-anchor':'middle'},partial?'本週至今':day(w.week+'T00:00'))
+  if(i>=weeks.length-2||i===0)draw(s,'text',{x:x+width/2,y:y(w.claims)-8,'text-anchor':'middle',class:'value'},w.claims)
+  const hit=draw(s,'rect',{x:i*step,y:0,width:step,height:H,fill:'transparent',tabindex:0})
+  const show=()=>{box.querySelector('.tip')?.remove();const t=add(box,'div',`${day(w.week+'T00:00')} 那週：查 ${w.claims} 句，找出 ${w.caught} 個錯`,'tip');t.style.left=Math.min(82,Math.max(18,(x+width/2)/W*100))+'%';t.style.top=y(w.claims)/H*100+'%';bar.setAttribute('opacity','.82')}
+  const hide=()=>{box.querySelector('.tip')?.remove();bar.removeAttribute('opacity')}
+  hit.onmouseenter=hit.onfocus=show;hit.onmouseleave=hit.onblur=hide
+ })
+ draw(s,'line',{x1:0,x2:W,y1:bottom,y2:bottom,stroke:'#90a4a0'})
+ el('chart-note').textContent='每根長條是一週，從週一算起。'+(new Date(weeks.at(-1).week+'T00:00')>=now?'最後一根還沒過完，不能和前面直接比。':'')
+}
+fetch('/summary',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(r=>{
+ el('updated').textContent=when(r.updated)+' 更新';el('demo').hidden=!r.simulated
+ const s=el('state');s.className='state '+r.light;s.children[0].textContent=ICON[r.light];s.children[1].textContent=r.headline
+ for(const n of r.numbers){const d=add(el('numbers'),'div');add(d,'h2',n.ask);add(d,'b',n.value??'–');add(d,'span',n.value==null?'':n.unit);add(d,'p',n.note)}
+ chart(r.weeks)
+ for(const t of r.todo){const d=add(el('todo'),'div','','todo '+t.level);add(d,'b',t.what);add(d,'div','影響：'+t.harm+'。');if(t.since)add(d,'small',when(t.since)+' 系統自動發現')}
+ if(!r.todo.length)add(el('todo'),'p','目前沒有。','calm')
+ if(r.wanted.length){const d=add(el('todo'),'div','','calm');add(d,'b','下一步建議');add(d,'div','記者最近四週常問、但我們還沒收錄的公司或產品：'+r.wanted.map(w=>`${w.name}（${w.claims} 句）`).join('、')+'。可以考慮優先增加這些來源。')}
+ for(const c of r.checks){const row=add(el('checks'),'tr','',c.level);add(row,'td',ICON[c.level]+' '+c.name);add(row,'td',c.message);add(row,'td','先看：'+c.look,'meta')}
+}).catch(()=>{const s=el('state');s.className='state 紅';s.children[0].textContent='✕';s.children[1].textContent='現在連不上系統，請通知工程師。'})
+</script></body></html>
