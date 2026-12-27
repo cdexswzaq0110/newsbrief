@@ -34,17 +34,20 @@ MEASURES = {                                    # 名稱: (算法, 顯示格式)
     "亂背書": (LAST_DAY + WEEK.format("false_support") + " + 0", "#,0"),
     "使用說明": ("""VAR __change = DIVIDE([最近7天句數] - [前7天句數], [前7天句數])
 RETURN "到 " & FORMAT(MAX('每日'[day]), "m/d") & " 為止的 7 天，比再前 7 天" & IF(__change >= 0, "多 ", "少 ") & FORMAT(ABS(__change), "0%")""", None),
-    "擋錯說明": ('"刊登前找到和官方原文相反的說法，記者也確認了"', None),
+    "擋錯說明": ('"和官方原文相反，記者也確認的說法"', None),
     "信任說明": ('"記者親自看過 " & [看過的句數] & " 句，這是同意系統的比例"', None),
     "背書說明": ('"系統說有根據，記者看過卻不是。越少越好"', None),
     "結論": ("""VAR __trouble = COUNTROWS('警報')
 VAR __worst = MAXX(TOPN(1, '警報', IF('警報'[level] = "紅", 1, 2), ASC), '警報'[message])
-RETURN IF(__trouble > 0,
-    "！有 " & __trouble & " 件事要處理。最急的是：" & __worst & "。",
-    "✓ 一切正常。最近 7 天查了 " & [最近7天句數] & " 句，刊登前找出 " & [擋下的錯] & " 個錯。")""", None),
+RETURN SWITCH(TRUE(),
+    __trouble > 0, "！有 " & __trouble & " 件事要處理。最急的是：" & __worst & "。",
+    ISEMPTY('每日'), "目前沒有資料。剛打開報表的話，請按「重新整理」。",
+    [最近7天句數] = 0, "系統正常，最近 7 天還沒有人使用。",
+    "✓ 一切正常。最近 7 天查了 " & [最近7天句數] & " 句，刊登前找出 " & [擋下的錯] & " 個錯。")""", None),   # 沒有資料不等於正常，要先擋掉
     "燈號顏色": ("""SWITCH(TRUE(),
     COUNTROWS(FILTER('警報', '警報'[level] = "紅")) > 0, "#A3261D",
     COUNTROWS('警報') > 0, "#8A5200",
+    ISEMPTY('每日'), "#516674",
     "#0B6B45")""", None),
 }
 COLUMNS = {                                     # 表: {欄位: (型別, 顯示格式)}
@@ -92,9 +95,11 @@ def table(name, source, measures=()):
 def model(days, alerts):
     whole = [("day", "type date"), *((f, "Int64.Type") for f in FIELDS)]
     daily = query("daily", days, ["day", *FIELDS], whole, """,
-    週 = Table.AddColumn(型別, "week", each Date.StartOfWeek([day], Day.Monday), type date)
+    週 = Table.AddColumn(型別, "week", each Date.StartOfWeek([day], Day.Monday), type date),
+    最後一週 = List.Max(週[week]),
+    最近八週 = Table.SelectRows(週, each [week] >= Date.AddDays(最後一週, -49))
 in
-    週""")
+    最近八週""")                                  # 和網頁版一樣只畫八週；不留開頭不完整的那一週，免得看起來像暴增
     trouble = query("open_alerts", alerts, ["level", "message", "opened"],
                     [("level", "type text"), ("message", "type text"), ("opened", "type datetime")], "\nin\n    型別")
     return {
@@ -168,7 +173,7 @@ def report():
                         "categoryAxis": {"axisType": value("'Categorical'"), "showAxisTitle": value("false")}, "dataPoint": {"defaultColor": color(MAIN)}},
                        "每週查了幾句（日期是那一週的星期一，最後一週可能還沒過完）", sort="week"))
     page.append(visual("todo", "tableEx", (800, 346, 440, 350), {"Values": [shown("level", "警報", "燈號"), shown("message", "警報", "發生什麼事"), shown("opened", "警報", "從何時開始")]},
-                       title="要處理的事（空白代表沒有）"))
+                       {part: {"fontSize": value("13D")} for part in ("columnHeaders", "values")}, "要處理的事（空白代表沒有）"))
     base = SCHEMA + "item/report/definition/"
     files = {
         "definition.pbir": {"$schema": SCHEMA + "item/report/definitionProperties/2.0.0/schema.json", "version": "4.0",

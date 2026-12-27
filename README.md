@@ -90,6 +90,8 @@ flowchart LR
 
 ![總覽：一句話說現況、四個數字、八週走勢。圖中是模擬資料](docs/images/dashboard.png)
 
+![同一份數字在 Power BI Desktop 打開的樣子。圖中是模擬資料](docs/images/powerbi.png)
+
 ## 從改一行到可以上線，要多久？
 
 ```powershell
@@ -160,7 +162,7 @@ flowchart LR
 | [newsbrief](newsbrief) | 正式程式。從 [check.py](newsbrief/check.py) 的 `run` 讀起，約 30 行 |
 | [evaluation](evaluation) · [results](results) | 考題、訓練、匯出、評估、關卡、模擬，以及所有成績 |
 | [deploy](deploy) · [維運手冊](docs/維運.md) | 管線、Kubernetes、PostgreSQL、Vertex AI、Power BI、警報處理 |
-| [tests](tests) | 160 題離線測試，不需要下載模型。其中 11 題要有 PostgreSQL，沒有就略過 |
+| [tests](tests) | 161 題離線測試，不需要下載模型。其中 11 題要有 PostgreSQL，沒有就略過 |
 | [lab](lab) · [從零到面試](docs/從零到面試.md) | 初學者的動手練習，不需要安裝任何東西 |
 
 ## 七個做錯過的地方
@@ -195,7 +197,7 @@ flowchart LR
 - 公司有收錄、但公告沒提過的事，有時會被說成矛盾。真實標題 75 則有 10 則。
 - 圖片、影片、PDF 裡的內容，以及要讀兩份公告才答得出來的問題，都會回答證據不足。
 - 「別人有，我沒有」還沒解決。同業監看、偵測延遲、記者省下多少時間，都**沒有量過**。
-- 還沒有真的記者使用。總覽與 Power BI 上的使用紀錄是**模擬**的；Power BI 檔案通過微軟的格式定義檢查，但沒有在 Power BI Desktop 打開過。
+- 還沒有真的記者使用。總覽與 Power BI 上的使用紀錄是**模擬**的；Power BI 報表在 Power BI Desktop 打開確認過，但沒有接真的 PostgreSQL，也沒有發佈到雲端。
 - 只在一台電腦的單節點 Kubernetes 跑過，沒有真實流量，也沒有在雲端開資源。
 
 ## 資料與授權
