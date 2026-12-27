@@ -1,14 +1,49 @@
-# NewsBrief｜同業發快訊了，記者要先查什麼？
+# NewsBrief｜模型退役，為什麼搜到球員？
 
-一位記者朋友經常得跟上其他媒體的報導。想像他剛看到「花蓮外海規模 6.5」，編輯就問：「上次呢？」搜尋第一篇寫著 7.2。這是另一場地震。若把舊數字接到新標題後面，稿子會更快，也會錯得很具體。
+一位記者朋友經常得追上其他媒體的快訊。假設今天看到「Anthropic 封鎖訓練模型」，編輯問「連我們的新聞推薦也受影響嗎？把原始公告給我。」這時最值錢的工作，是找對事件、圈出適用範圍，知道哪一句還不能寫。
 
-NewsBrief 把三件事分開。**看看別人在報什麼，查以前發生過什麼，列出這次還要向誰確認什麼。** 前兩項提供來源，第三項留給記者。地震情境是教學示例，尚無新聞室實測省時數據。
+[12 月 18 日的公告](https://www.anthropic.com/news/expanding-safeguards-ai-research)談的是從下一代 Opus 開始，限制使用 Claude 協助大型語言模型預訓練研究。非大語言模型的推薦系統不在目標內，但可能誤攔。[另一份 14 天等待期報告](https://www.anthropic.com/news/piloting-a-speed-limit)討論的是內部實驗。這個判讀來自人工核對。
 
-[第一次值班 · 互動教學](output/first-shift.html)　·　[逐支程式導覽](docs/記者的一班.md)　·　[重建、部署與回復](docs/維運.md)　·　[實驗報告](results/gate-v1.json)
+**NewsBrief 現在能做什麼？** 追蹤公視與 BBC 中文的訂閱標題，根據線索找有日期的歷史報導，附原句、採訪清單並回收編輯決定。新標題不會自動進入舊聞庫。目前沒有直接監看 AI 公司公告、核准發稿或證實能縮短工時。
 
-> **不需要先裝模型。** 下載或複製專案後，直接雙擊 `output/first-shift.html`。在第 3 頁試著把容許差距從 0.10 改成 0.05。這份離線教具會重播已記錄的案例。要用自己的線索查詢，請啟動下方本機服務。
+## 先做一次實驗
 
-![地震案例中，線索分成歷史報導與採訪清單兩條路](output/flow.png)
+[**從零到面試｜實作、知識點與口試手冊**](docs/從零到面試.md) 是唯一學習入口。先用 Python 3.12 在 README.md 旁新增空白 `my_news.py`，照第一關輸入兩行。八關都不必下載模型。
+
+```powershell
+# Windows / PowerShell，專案根目錄
+python -m lab.check
+```
+
+```bash
+# Linux / WSL，專案根目錄
+python3 -m lab.check
+```
+
+從挑出正確標題開始，接著排除未來文章、重算 235 題、融合名次、選擇新聞類別。測試會停在下一個未完成的任務。第六關讀的是[實際排名編號](results/rankings-v1.jsonl)，不含原始新聞或使用紀錄。
+
+## 2026 年 12 月的失敗案例
+
+v1 有 8,700 篇文章，清理後最新一篇是 2026-05-06。固定模型，把六張人工撰寫的官方公告摘要暫時放進記憶體，重建搜尋索引，再問相同問題。
+
+| 記者線索 | 原庫的第一篇 | 加入摘要後的第一篇 |
+|---|---|---|
+| Anthropic 封鎖訓練模型 | 沒有結果 | 下一代 Opus 研究限制 |
+| OpenAI 退役 GPT-5.6 Sol 和 Terra，API 也停用了嗎？ | 2008 年「老貓莫布里宣佈退役」 | 12 月 23 日的方案變更公告 |
+| 台南沙崙 AI 智慧創新算力中心是動土還是啟用？ | 交通大學致遠樓落成 | 12 月 11 日的動土消息 |
+
+補資料後，單用 BM25 和融合排序都在六題的第一名找到指定摘要。題目與摘要出自同一次人工整理，僅驗證能否找到已知來源。**優先補來源，再用獨立問題檢驗模型增益。** [完整結果與原始來源](docs/從零到面試.md#experiment) · [實驗腳本](lab/replay.py)
+
+## 專案地圖
+
+| 位置 | 用途 |
+|---|---|
+| [newsbrief](newsbrief) | 正式程式，從 pipeline.py 的 run 讀起 |
+| [lab](lab) | 學習檢查器、十二月案例與重播，與服務隔離 |
+| [evaluation](evaluation) · [results](results) | 產生測試題、比較方法、驗收版本與保存指標 |
+| [tests](tests) · [deploy](deploy) · [維運手冊](docs/維運.md) | 測試、Kubernetes 部署、版本回復 |
+| [queries](queries) | 命令列紀錄的 SQL 查詢範例 |
+| [舊版教學存檔](docs/archive) · [地震圖](output/flow.png) | 保留舊版教材供查閱，不必依序讀完 |
 
 ## 一次值班怎麼用
 
@@ -37,7 +72,7 @@ NewsBrief 把三件事分開。**看看別人在報什麼，查以前發生過�
 
 | 面試時可以驗證的問題 | 本次結果 |
 |---|---|
-| 只拿到程式、沒有模型，能驗證什麼？ | [GitHub Actions](https://github.com/cdexswzaq0110/newsbrief/actions/workflows/tests.yml) 跑 30 個測試和五種部署資源的結構檢查 |
+| 只拿到程式、沒有模型，能驗證什麼？ | [GitHub Actions](https://github.com/cdexswzaq0110/newsbrief/actions/workflows/tests.yml) 跑離線測試和五種部署資源的結構檢查 |
 | 換作業系統與裝置還能重現嗎？ | 同一份已訓練的 v1，[Windows GPU](results/gate-v1.json) 與 [Kubernetes Linux CPU](results/gate-k8s-v1.json) 的模型包摘要及全部輸出指標相同。可在 GitHub 比對兩份 JSON |
 | 實際排程能抓資料嗎？ | 在 kind 單節點從 CronJob 手動啟動一次，讀到公視 25 則、BBC 中文 38 則。數量隨時間變動 |
 | 更換服務進程後會丟紀錄嗎？ | 透過 Service 查兩次，重啟 Deployment 後仍讀到兩筆。這是測試查詢，沒有採用回饋 |

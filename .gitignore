@@ -16,3 +16,4 @@ mlartifacts/
 *.key
 results/*.csv
 queries/mine.sql
+/my_news.py
