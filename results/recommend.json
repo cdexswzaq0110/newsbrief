@@ -1,0 +1,372 @@
+{
+  "version": "v1",
+  "split": "2021-01-01",
+  "dev_time": {
+    "365": {
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.29928,
+      "mrr": 0.794904,
+      "ndcg": 0.779484,
+      "recall": 0.839403,
+      "size": 5.131514,
+      "n": 403,
+      "pairs_available": 315,
+      "last_quarter_ndcg": 0.643535
+    },
+    "90": {
+      "duplicates": 0.0,
+      "empty": 0.007444,
+      "ild": 0.300285,
+      "mrr": 0.799393,
+      "ndcg": 0.783271,
+      "recall": 0.836425,
+      "size": 5.129032,
+      "n": 403,
+      "pairs_available": 314,
+      "last_quarter_ndcg": 0.646634
+    },
+    "30": {
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.299612,
+      "mrr": 0.803112,
+      "ndcg": 0.785409,
+      "recall": 0.831959,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315,
+      "last_quarter_ndcg": 0.640366
+    }
+  },
+  "dev": [
+    {
+      "duplicate": 0.95,
+      "weight": 0.6,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.301259,
+      "mrr": 0.803194,
+      "ndcg": 0.783139,
+      "recall": 0.829477,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.95,
+      "weight": 0.8,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.300294,
+      "mrr": 0.802219,
+      "ndcg": 0.783105,
+      "recall": 0.826996,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.95,
+      "weight": 0.9,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.299959,
+      "mrr": 0.802468,
+      "ndcg": 0.78407,
+      "recall": 0.829477,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.95,
+      "weight": 1.0,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.299612,
+      "mrr": 0.803112,
+      "ndcg": 0.785409,
+      "recall": 0.831959,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.98,
+      "weight": 0.6,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.301259,
+      "mrr": 0.803194,
+      "ndcg": 0.783139,
+      "recall": 0.829477,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.98,
+      "weight": 0.8,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.300294,
+      "mrr": 0.802219,
+      "ndcg": 0.783105,
+      "recall": 0.826996,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.98,
+      "weight": 0.9,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.299959,
+      "mrr": 0.802468,
+      "ndcg": 0.78407,
+      "recall": 0.829477,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    },
+    {
+      "duplicate": 0.98,
+      "weight": 1.0,
+      "duplicates": 0.0,
+      "empty": 0.004963,
+      "ild": 0.299612,
+      "mrr": 0.803112,
+      "ndcg": 0.785409,
+      "recall": 0.831959,
+      "size": 5.146402,
+      "n": 403,
+      "pairs_available": 315
+    }
+  ],
+  "selected": {
+    "days": 30,
+    "duplicate": 0.95,
+    "weight": 1.0,
+    "experimental_weight": 0.9
+  },
+  "distribution": {
+    "dev": {
+      "questions": 403,
+      "answers_per_question": 1.6476426799007444,
+      "median_days": 7.0,
+      "within_30": 0.733433734939759
+    },
+    "test": {
+      "questions": 223,
+      "answers_per_question": 4.538116591928251,
+      "median_days": 166.0,
+      "within_30": 0.2875494071146245
+    }
+  },
+  "test": {
+    "no_gate_30@5": {
+      "duplicates": 0.0,
+      "empty": 0.0,
+      "ild": 0.36503,
+      "mrr": 0.577055,
+      "ndcg": 0.45996,
+      "recall": 0.431917,
+      "size": 5.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "no_gate_30@10": {
+      "duplicates": 0.0001,
+      "empty": 0.0,
+      "ild": 0.394189,
+      "mrr": 0.584216,
+      "ndcg": 0.468766,
+      "recall": 0.496152,
+      "size": 10.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "no_gate_365@5": {
+      "duplicates": 0.0,
+      "empty": 0.0,
+      "ild": 0.36425,
+      "mrr": 0.583333,
+      "ndcg": 0.474855,
+      "recall": 0.447966,
+      "size": 5.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "no_gate_365@10": {
+      "duplicates": 0.0001,
+      "empty": 0.0,
+      "ild": 0.394565,
+      "mrr": 0.593425,
+      "ndcg": 0.482894,
+      "recall": 0.516161,
+      "size": 10.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "gate_365@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.340996,
+      "mrr": 0.547833,
+      "ndcg": 0.425005,
+      "recall": 0.392293,
+      "size": 4.295964,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "gate_365@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.352978,
+      "mrr": 0.554194,
+      "ndcg": 0.423531,
+      "recall": 0.428304,
+      "size": 7.394619,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "bm25@5": {
+      "duplicates": 0.0,
+      "empty": 0.0,
+      "ild": 0.411716,
+      "mrr": 0.411659,
+      "ndcg": 0.345613,
+      "recall": 0.342684,
+      "size": 5.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "bm25@10": {
+      "duplicates": 0.0,
+      "empty": 0.0,
+      "ild": 0.438172,
+      "mrr": 0.419291,
+      "ndcg": 0.354738,
+      "recall": 0.397284,
+      "size": 10.0,
+      "n": 223,
+      "pairs_available": 223
+    },
+    "dense@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.341384,
+      "mrr": 0.43012,
+      "ndcg": 0.334635,
+      "recall": 0.321311,
+      "size": 4.408072,
+      "n": 223,
+      "pairs_available": 207
+    },
+    "dense@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.355158,
+      "mrr": 0.440448,
+      "ndcg": 0.35001,
+      "recall": 0.388949,
+      "size": 7.753363,
+      "n": 223,
+      "pairs_available": 207
+    },
+    "hybrid@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.342251,
+      "mrr": 0.465022,
+      "ndcg": 0.370896,
+      "recall": 0.363923,
+      "size": 4.336323,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "hybrid@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.353382,
+      "mrr": 0.47326,
+      "ndcg": 0.376004,
+      "recall": 0.413216,
+      "size": 7.443946,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "time@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.341614,
+      "mrr": 0.546562,
+      "ndcg": 0.423388,
+      "recall": 0.3914,
+      "size": 4.327354,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "time@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.353633,
+      "mrr": 0.55145,
+      "ndcg": 0.420243,
+      "recall": 0.424,
+      "size": 7.439462,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "dedup@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.341614,
+      "mrr": 0.546562,
+      "ndcg": 0.423388,
+      "recall": 0.3914,
+      "size": 4.327354,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "dedup@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.353633,
+      "mrr": 0.55145,
+      "ndcg": 0.420243,
+      "recall": 0.424,
+      "size": 7.439462,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "mmr@5": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.342862,
+      "mrr": 0.546562,
+      "ndcg": 0.422964,
+      "recall": 0.388635,
+      "size": 4.327354,
+      "n": 223,
+      "pairs_available": 205
+    },
+    "mmr@10": {
+      "duplicates": 0.0,
+      "empty": 0.008969,
+      "ild": 0.354892,
+      "mrr": 0.551463,
+      "ndcg": 0.420066,
+      "recall": 0.424,
+      "size": 7.439462,
+      "n": 223,
+      "pairs_available": 205
+    }
+  },
+  "warm_ms_p50_p95": [
+    18.750750052277,
+    21.98035498149693
+  ]
+}

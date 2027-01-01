@@ -5,41 +5,86 @@
 *{box-sizing:border-box}body{margin:auto;max-width:1220px;background:#faf9f5;color:#192f39;font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif;padding:0 4% 36px}
 header,h2,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 header{border-bottom:3px solid;padding:15px 0}strong{font: bold 32px Georgia,serif}small,time{color:#516674;font-size:14px}
-nav{display:flex;gap:6px;margin-right:auto;padding-left:14px}nav a{padding:5px 14px;border-radius:99px;text-decoration:none;color:inherit}nav a[aria-current]{background:#075f54;color:#fff}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-right:auto;padding-left:14px}nav a{padding:5px 14px;border-radius:99px;text-decoration:none;color:inherit}nav a[aria-current]{background:#075f54;color:#fff}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,34px);padding:22px 0 6px}h2{font-size:21px;border-bottom:1px solid #bcc8c5;padding-bottom:11px}
 main{display:grid;grid-template-columns: 36% 1fr;gap:5%;margin-top:28px}
 button,textarea{font:inherit;border:1px solid #90aaa8;padding:7px 13px;border-radius:5px;background:white;color:inherit;cursor:pointer}
 textarea{display:block;width:100%;margin-top:15px;cursor:text;resize:vertical}
 button:hover,button:focus-visible{background:#d7ebe5}button:disabled{opacity:.6}
 button.primary{background:#075f54;color:white;border-color:#075f54}a{color:#126359}
-article{padding:15px 0;border-bottom:1px solid #d4dedb}article button{background:none;display:block;padding:0;text-align:left;border:0;font-weight:600}
+article{overflow-wrap:anywhere;padding:15px 0;border-bottom:1px solid #d4dedb}article button{background:none;display:block;padding:0;text-align:left;border:0;font-weight:600}
 form .row{margin:10px 0}h3{font-size:18px;color:#075f54;margin:20px 0 5px}#states{font-size:14px;margin-top:10px}
 #feedback{margin-top:16px}label{display:block;margin:5px 0}input{width:17px;height:17px;accent-color:#075f54}
-#status,.warning{color:#93400f}#items{max-height:65vh;overflow:auto;padding-right:8px}
+#related a{display:block;font-weight:600}#related small{display:block}
+#status,#related-status,.warning{color:#93400f}#items{max-height:65vh;overflow:auto;padding-right:8px}
 @media(max-width:760px){main{display:flex;flex-direction:column;gap:25px}#items{max-height:260px}body{font-size:16px}}
 </style></head><body>
-<header><strong>NewsBrief</strong><nav aria-label="功能"><a href="/">查證台</a><a href="/archive" aria-current="page">舊聞背景</a><a href="/dashboard">總覽</a></nav><small>線索與背景分開核對</small></header>
+<header><strong>NewsBrief</strong><nav aria-label="功能"><a href="/">查證台</a><a href="/archive" aria-current="page">舊聞背景</a><a href="/discover">閱讀實驗</a><a href="/dashboard">總覽</a></nav><small>線索與背景分開核對</small></header>
 <h1>這則消息，有哪些舊報導可以查？</h1>
 <p>點一則標題或自己輸入線索。先看來源與日期，再決定哪些背景可以採用。</p>
 <small id="archive"></small>
 <main><section><h2>最新線索 <button id="reload">重讀清單</button></h2><div id="states"></div><div id="items"></div></section>
 <section><form><h2><label for="lead">查找背景</label><small>中文維基新聞 · 歷史資料庫</small></h2>
 <textarea id="lead" rows="3" required maxlength="300" placeholder="貼上公開線索，或點下方地震範例"></textarea>
-<div class="row"><button type="button" id="sample">花蓮地震範例</button><button class="primary" id="submit">找舊報導與查證清單</button></div></form>
-<p id="status" role="status"></p><div id="brief"></div><div id="feedback" class="row"></div></section></main>
+<div class="row"><button type="button" id="sample">花蓮地震範例</button><button type="button" id="related-title" aria-controls="related">以此標題延伸閱讀</button><button class="primary" id="submit">找舊報導與查證清單</button></div></form>
+<p id="status" role="status"></p><div id="brief"></div><div id="feedback" class="row"></div>
+<p id="related-status" role="status"></p><div id="related"></div></section></main>
 <script>
 const el=id=>document.getElementById(id)
 const add=(parent,tag,text)=>{const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
-function link(parent,url,text){const a=add(parent,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer'}
+function link(parent,url,text){const a=add(parent,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+const wiki=(parent,title,text)=>link(parent,'https://zh.wikinews.org/wiki/'+encodeURIComponent(title),text)
 const fmt=x=>new Date(x).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})
-fetch('/health').then(r=>r.json()).then(r=>{el('archive').textContent='歷史庫最新文章 '+r.last_date+'　·　'+r.articles+' 篇　·　'+r.version+'　／　公開訂閱標題不會自動寫入歷史庫。'})
 async function request(path,body){
- const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})
+ let res
+ try{res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})}
+ catch{throw Error('無法連線到服務，請稍後再試。')}
  if(!res.ok)throw Error('請求失敗（'+res.status+'），請檢查輸入或服務狀態。')
  return res.json()
 }
-let revision=0
-function clearBrief(){revision++;el('brief').replaceChildren();el('feedback').replaceChildren();el('status').textContent=''}
+// revision 擋過期的背景結果，relatedRun 擋過期的延伸閱讀；read 是本頁最近點過原文的 100 篇 ID。
+let revision=0,relatedRun=0,version=null,read=[]
+function clearRelated(){relatedRun++;el('related').replaceChildren();el('related').removeAttribute('aria-busy');el('related-status').textContent=''}
+function clearBrief(){revision++;el('brief').replaceChildren();el('feedback').replaceChildren();el('status').textContent='';clearRelated()}
+function markRead(id){read=read.filter(x=>x!==id).concat(id).slice(-100)}
+// 文章 ID 只在同一版歷史庫內有效；版本一變，已讀與畫面上的 ID 都作廢。
+function setVersion(next){
+ const changed=version!==null&&next!==version
+ version=next
+ if(changed){read=[];clearBrief();el('status').textContent='歷史庫已更新為 '+next+'，已清除已讀紀錄與舊結果，請重新查詢。'}
+ return changed
+}
+async function health(){
+ try{
+  const r=await request('/health')
+  setVersion(r.version)
+  el('archive').textContent='歷史庫最新文章 '+r.last_date+'　·　'+r.articles+' 篇　·　'+r.version+'　／　公開訂閱標題不會自動寫入歷史庫。'
+ }catch(e){el('archive').textContent='無法取得歷史庫狀態：'+e.message}
+}
+async function related(body,label){
+ clearRelated();const run=relatedRun,out=el('related')
+ out.setAttribute('aria-busy','true');el('related-status').textContent='正在找'+label+'的延伸閱讀…'
+ try{
+  const r=await request('/recommend',{...body,exclude_ids:read})
+  if(run!==relatedRun||setVersion(r.version))return
+  el('related-status').textContent=r.items.length?'找到 '+r.items.length+' 篇較早的報導，僅供延伸閱讀。':'沒有找到更早的相關報導。'
+  add(out,'h3','延伸閱讀 · '+label)
+  if(!r.items.length)add(out,'p',read.length?'已排除本頁看過的 '+read.length+' 篇，可換個標題再試。':'可換個標題或改用人工查找。')
+  for(const x of r.items){
+   const item=add(out,'article',''),a=wiki(item,x.title,x.title+' ↗')
+   for(const type of ['click','auxclick'])a.addEventListener(type,()=>markRead(x.id))
+   const meta=add(item,'small','中文維基新聞 · ');add(meta,'time',x.date).dateTime=x.date;meta.append(' · '+x.reason)
+  }
+ }catch(err){if(run===relatedRun)el('related-status').textContent=err.message}
+ finally{if(run===relatedRun)out.removeAttribute('aria-busy')}
+}
+el('related-title').onclick=()=>{
+ const title=el('lead').value.trim()
+ clearRelated()
+ if(!title){el('related-status').textContent='請先輸入標題，再找延伸閱讀。';el('lead').focus();return}
+ related({title},'「'+title+'」')
+}
+health()
 function choose(text){clearBrief();el('lead').value=text;el('lead').focus()}
 el('lead').oninput=clearBrief
 el('sample').onclick=()=>choose('花蓮外海發生規模6.5地震，台北明顯搖晃')
@@ -61,7 +106,7 @@ async function refresh(){
  if(!all.length)add(el('items'),'p','目前無標題。仍可手動輸入或使用範例。')
  }catch(e){el('states').textContent=e.message}
 }
-el('reload').onclick=refresh;refresh();setInterval(refresh,300000)
+el('reload').onclick=refresh;refresh();setInterval(()=>{refresh();health()},300000)
 document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();clearBrief();const id=revision
  el('status').textContent='正在比對舊報導…';el('submit').disabled=true
@@ -74,8 +119,17 @@ document.querySelector('form').onsubmit=async e=>{
  if(!r.points.length)add(out,'p','沒有足夠相關的舊報導，請人工查找。')
  for(const p of r.points){
   const item=add(out,'article','');add(item,'time',p.date+'　')
-  link(item,'https://zh.wikinews.org/wiki/'+encodeURIComponent(p.source),p.source+' ↗')
+  wiki(item,p.source,p.source+' ↗')
   add(item,'p',p.text);if(p.note)add(item,'small',p.note)
+ }
+ const sources=r.articles||[]
+ if(sources.length){
+  add(out,'h3','從這些舊報導延伸閱讀')
+  for(const a of sources){
+   const button=add(add(out,'article',''),'button','延伸閱讀：'+a.title)
+   button.setAttribute('aria-controls','related')
+   button.onclick=()=>related({article_id:a.id},'「'+a.title+'」')
+  }
  }
  add(out,'h3','查證清單 · '+r.desks.map(x=>x.name).join('／'))
  add(out,'small','分類可能有誤，其他應查事項仍由記者補充。')

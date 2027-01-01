@@ -1,0 +1,38 @@
+{
+  "source": "模擬序列",
+  "train": 320,
+  "test": 80,
+  "cold": 56,
+  "index": "FAISS",
+  "hit10": {
+    "content": 0.0,
+    "item_cf": 0.0125,
+    "user_cf": 0.0125,
+    "svd": 0.0125,
+    "hybrid": 0.0125,
+    "two_tower": 0.0125
+  },
+  "cold_hit10": {
+    "content": 0.0,
+    "item_cf": 0.0,
+    "user_cf": 0.0,
+    "svd": 0.0,
+    "hybrid": 0.017857142857142856,
+    "two_tower": 0.017857142857142856
+  },
+  "expected": {
+    "random_hit10": 0.0011500862564692352,
+    "known_category_expected_hit10": 0.016361401683084975,
+    "category_sizes": [
+      555,
+      1838,
+      1175,
+      614,
+      805,
+      465,
+      396,
+      450
+    ]
+  },
+  "warning": "同類別內隨機抽樣，沒有時間順序。僅驗證管線，請勿用來選模型。"
+}

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsBrief • 閱讀實驗</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1220px;background:#f8f6ef;color:#1d2a30;font:17px/1.7 system-ui,"Microsoft JhengHei",sans-serif;padding:0 4% 40px}
+.serif,h1,h2,h3,strong{font-family:"Noto Serif TC","Source Han Serif TC","Songti TC",PMingLiU,Georgia,serif}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:3px solid;padding:15px 0}strong{font:bold 32px Georgia,serif}small,time,.meta{color:#56656d;font-size:14px}
+nav{display:flex;gap:6px;margin-right:auto;padding-left:14px;flex-wrap:wrap}nav a{padding:5px 14px;border-radius:99px;text-decoration:none;color:inherit}nav a[aria-current]{background:#075f54;color:#fff}
+h1,h2,h3,p{margin:0}a{color:#126359}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:6px 12px;z-index:9}
+:focus-visible{outline:3px solid #b5541c;outline-offset:2px}
+.masthead{text-align:center;padding:26px 0 14px;border-bottom:1px solid #1d2a30;box-shadow:0 4px 0 -1px #f8f6ef,0 5px 0 0 #1d2a30}
+.masthead h1{font-size:clamp(28px,4.4vw,46px);letter-spacing:.08em}
+.masthead p{color:#56656d;font-size:15px;margin-top:4px}
+button{font:inherit;border:1px solid #8ea7a4;padding:7px 15px;border-radius:4px;background:#fff;color:inherit;cursor:pointer}
+button:hover,button:focus-visible{background:#dcebe6}button:disabled{opacity:.6;cursor:default}
+button.primary{background:#075f54;color:#fff;border-color:#075f54}button.primary:hover{background:#0a4d45}
+.consent{max-width:720px;margin:30px auto;border:1px solid #1d2a30;padding:24px 28px;background:#fffdf8}
+.consent h2{font-size:23px;border-bottom:1px solid #c7cfcb;padding-bottom:10px;margin-bottom:12px}
+.consent ul{padding-left:1.2em;margin:0 0 18px}.consent li{margin:6px 0}
+[hidden]{display:none!important}
+#list article{overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:1fr 330px;gap:0 44px;margin-top:26px}
+main>section{min-width:0}main>aside{border-left:1px solid #c7cfcb;padding-left:28px}
+h2{font-size:22px}.section-head{border-bottom:2px solid #1d2a30;padding-bottom:8px}
+#list{list-style:none;margin:0;padding:0}
+#list article{display:grid;grid-template-columns:42px 1fr;gap:0 12px;padding:18px 0;border-bottom:1px solid #d3dbd8}
+.num{font:italic 26px/1.1 Georgia,serif;color:#9aa8a5;grid-row:span 4}
+#list h3{font-size:20px;line-height:1.45}
+.meta{margin:4px 0 8px}.reason{color:#8a4210}
+#list button{justify-self:start;font-size:15px;padding:4px 12px}
+.body{margin-top:12px;padding:12px 16px;border-left:3px solid #075f54;background:#fffdf8;white-space:pre-line}
+.body p+p{margin-top:.7em}
+aside h2{font-size:19px;border-bottom:1px solid #1d2a30;padding-bottom:6px;margin:22px 0 10px}aside h2:first-child{margin-top:0}
+.arm{font:bold 40px/1 Georgia,serif;color:#075f54}
+aside p{font-size:15px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-size:13px;color:#56656d;padding-bottom:4px}
+th,td{padding:5px 4px;border-bottom:1px solid #d3dbd8;text-align:right}th:first-child,td:first-child{text-align:left}
+thead th{border-bottom:1px solid #1d2a30;font-weight:600}
+.warning,.error{color:#93400f}.warning{border:1px solid #d9b597;background:#fdf4ea;padding:8px 10px;font-size:14px}
+[role=status]{min-height:1.6em;font-size:15px;margin:8px 0}
+.empty{padding:18px 0;color:#56656d}
+@media(max-width:820px){main{display:flex;flex-direction:column;gap:30px}main>aside{border-left:0;padding-left:0;border-top:3px double #1d2a30;padding-top:16px}body{font-size:16px}.consent{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body>
+<a class="skip" href="#content">跳到主要內容</a>
+<header><strong>NewsBrief</strong><nav aria-label="功能"><a href="/">查證台</a><a href="/archive">舊聞背景</a><a href="/discover" aria-current="page">閱讀實驗</a><a href="/dashboard">總覽</a></nav><small>匿名會話 · 只存本機</small></header>
+<div class="masthead"><h1>閱讀實驗</h1><p>比較兩種推薦排序 · 本機測試版</p></div>
+<div id="content" tabindex="-1">
+<section class="consent" id="consent" aria-labelledby="consent-title">
+ <h2 id="consent-title">加入前請先看</h2>
+ <ul>
+  <li>加入後，這個分頁會產生一組隨機匿名會話碼（存在 sessionStorage），不含姓名、帳號或裝置資訊。</li>
+  <li>會記錄每則推薦的<b>送出</b>、實際出現在畫面上的<b>曝光</b>，以及你點開摘要的<b>點擊</b>，寫入本機伺服器的資料庫。</li>
+  <li>系統依會話碼把你分到 A 或 B 組，各用不同的排序方式。</li>
+  <li>關閉分頁只會讓瀏覽器忘記會話碼；<b>伺服器上已記錄的資料不會刪除</b>。</li>
+  <li>頁面不連線到任何外部網站，摘要都是本機資料。</li>
+ </ul>
+ <div class="row"><button class="primary" id="join" type="button">加入本機實驗</button></div>
+ <p id="consent-status" role="status"></p>
+</section>
+<main id="lab" hidden>
+ <section aria-labelledby="feed-title">
+  <div class="row section-head"><h2 id="feed-title" tabindex="-1">為你排的報導</h2><button id="reload" type="button">重排清單</button></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <ol id="list" aria-labelledby="feed-title"></ol>
+ </section>
+ <aside aria-label="實驗資訊">
+  <h2>你的組別</h2>
+  <div class="arm" id="arm">—</div>
+  <p id="arm-text"></p>
+  <p id="mode"></p>
+  <p id="tower-used"></p>
+  <p><small id="session"></small></p>
+  <h2>兩組成效</h2>
+  <p class="warning">同一個人可能曝光多次。B 組的共同閱讀也可能使用 A 組點擊。統計僅供描述，<b>不能用來判斷哪組勝出</b>。</p>
+  <div id="stats"></div>
+  <p id="stats-status" role="status"></p>
+  <div class="row"><button id="reload-stats" type="button">更新統計</button><button id="leave" type="button">停止記錄</button></div>
+ </aside>
+</main>
+</div>
+<noscript><p class="consent">這個頁面需要啟用 JavaScript。</p></noscript>
+<script>
+const el=id=>document.getElementById(id)
+const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node}
+const KEY='newsbrief-discover-session',HEX=/^[0-9a-f]{32}$/
+// run 擋過期的清單；sent 記已送出的「種類:ticket」避免重複；timers 是曝光停留計時。
+let session=null,run=0,observer=null
+const sent=new Set(),timers=new Map()
+async function request(path,body){
+ let res
+ try{res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'})}
+ catch{throw Error('無法連線到服務，請稍後再試。')}
+ if(!res.ok){const err=Error(res.status===404?'找不到這筆推薦（'+res.status+'）。':'請求失敗（'+res.status+'），請檢查服務狀態。');err.status=res.status;throw err}
+ return res.json()
+}
+function say(id,text,bad){const node=el(id);node.textContent=text;node.classList.toggle('error',!!bad)}
+function randomSession(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
+function storedSession(){try{const s=sessionStorage.getItem(KEY);return s&&HEX.test(s)?s:null}catch{return null}}
+if(storedSession()){el('join').textContent='繼續本分頁的實驗';say('consent-status','這個分頁先前已加入過，按下按鈕才會繼續記錄。')}
+
+el('join').onclick=()=>{
+ session=storedSession()
+ if(!session){
+  try{session=randomSession()}catch{say('consent-status','瀏覽器無法產生隨機會話碼，無法加入。',true);return}
+  try{sessionStorage.setItem(KEY,session)}catch{say('status','瀏覽器不允許 sessionStorage，重新整理後會換成新的會話。')}
+ }
+ el('consent').hidden=true;el('lab').hidden=false
+ el('session').textContent='匿名會話碼尾碼 '+session.slice(-6)
+ el('feed-title').focus()
+ load();stats()
+}
+el('leave').onclick=()=>{
+ session=null;run++;stopWatching()
+ try{sessionStorage.removeItem(KEY)}catch{}
+ el('list').replaceChildren();el('lab').hidden=true;el('consent').hidden=false
+ el('join').textContent='重新加入（新的匿名會話）'
+ say('consent-status','已停止記錄。伺服器上已寫入的匿名紀錄不會刪除。')
+ el('join').focus()
+}
+el('reload').onclick=()=>load()
+el('reload-stats').onclick=()=>stats()
+
+function stopWatching(){if(observer)observer.disconnect();observer=null;for(const t of timers.values())clearTimeout(t);timers.clear()}
+// 版位至少一半進入畫面、停留 1 秒、分頁在前景，才算曝光。
+function seen(entries){
+ for(const e of entries){
+  const ticket=e.target.dataset.ticket
+  if(e.isIntersecting&&e.intersectionRatio>=.5&&document.visibilityState==='visible'){
+   if(!timers.has(ticket)&&!sent.has('impression:'+ticket))
+    timers.set(ticket,setTimeout(()=>{timers.delete(ticket);if(document.visibilityState==='visible')send(ticket,'impression')},1000))
+  }else{clearTimeout(timers.get(ticket));timers.delete(ticket)}
+ }
+}
+document.addEventListener('visibilitychange',()=>{
+ if(!observer)return
+ for(const t of timers.values())clearTimeout(t);timers.clear()
+ if(document.visibilityState==='visible')for(const node of el('list').querySelectorAll('article[data-ticket]')){observer.unobserve(node);observer.observe(node)}
+})
+async function send(ticket,kind){
+ const key=kind+':'+ticket,who=session
+ if(!who||sent.has(key))return
+ sent.add(key)
+ const node=el('list').querySelector('article[data-ticket="'+ticket+'"]')
+ // 點擊在伺服器端也會補記曝光，不必再送一次。
+ if(kind==='click'){sent.add('impression:'+ticket);clearTimeout(timers.get(ticket));timers.delete(ticket)}
+ if(node&&observer)observer.unobserve(node)
+ try{await request('/discover/event',{session:who,ticket,kind})}
+ catch(e){
+  sent.delete(key)
+  if(kind==='click')sent.delete('impression:'+ticket)
+  if(node&&observer&&node.isConnected)observer.observe(node)
+  if(who===session)say('status',(kind==='click'?'點擊':'曝光')+'紀錄失敗：'+e.message,true)
+ }
+}
+
+function showArm(r){
+ el('arm').textContent=r.arm+' 組'
+ el('arm-text').textContent=r.arm==='A'
+  ?'內容排序：依本次會話點開過的主題排序近期報導，沒有點擊前依日期。'
+  :'混合排序：內容＋其他本機會話的共同閱讀＋雙塔（若有），即使首次閱讀，清單滿十篇且有其他候選時，最後一格會探索近期報導。'
+ el('mode').textContent=r.mode==='內容'
+  ?'目前沒有載入雙塔模型，兩組都不使用雙塔。'
+  :'雙塔訓練來源：'+r.mode+(r.mode==='模擬序列'?'（模擬資料，僅供展示）':'')+'。只有 B 組、且本次會話已有點擊紀錄時才會使用。'
+ el('tower-used').textContent=r.items.some(x=>x.reason.includes('雙塔'))?'本次清單：已使用雙塔分數。':'本次清單：未使用雙塔。'
+}
+function render(list,x,i){
+ const art=add(add(list,'li'),'article')
+ art.dataset.ticket=x.ticket
+ add(art,'span',String(i+1).padStart(2,'0'),'num').setAttribute('aria-hidden','true')
+ const h=add(art,'h3',x.title);h.id='t-'+x.ticket
+ const meta=add(art,'p',null,'meta')
+ add(meta,'span',x.source);meta.append(' · ')
+ add(meta,'time',x.date).dateTime=x.date;meta.append(' · ')
+ add(meta,'span','推薦理由：'+x.reason,'reason')
+ const button=add(art,'button','展開摘要')
+ const body=add(art,'div',null,'body')
+ body.id='b-'+x.ticket;body.hidden=true;body.setAttribute('aria-labelledby',h.id);body.setAttribute('role','region')
+ for(const para of String(x.body||'').split(/\n+/).map(s=>s.trim()).filter(Boolean))add(body,'p',para)
+ if(!body.childElementCount)add(body,'p','這則報導沒有內文。')
+ button.type='button';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',body.id);button.setAttribute('aria-describedby',h.id)
+ button.onclick=()=>{
+  const open=body.hidden
+  body.hidden=!open;button.setAttribute('aria-expanded',String(open));button.textContent=open?'收合摘要':'展開摘要'
+  if(open)send(x.ticket,'click')
+ }
+ observer.observe(art)
+}
+async function load(){
+ if(!session)return
+ const id=++run,list=el('list')
+ stopWatching();sent.clear();list.setAttribute('aria-busy','true');el('reload').disabled=true
+ say('status','正在排出推薦清單…')
+ try{
+  const r=await request('/discover/feed',{session})
+  if(id!==run||!session)return
+  showArm(r);list.replaceChildren()
+  if(!r.items.length){add(list,'li','目前沒有可推薦的報導。','empty');say('status','清單是空的。');return}
+  if(!('IntersectionObserver' in window)){say('status','瀏覽器不支援曝光偵測，本次只記錄點擊。')}
+  observer='IntersectionObserver' in window?new IntersectionObserver(seen,{threshold:.5}):{observe(){},unobserve(){},disconnect(){}}
+  r.items.forEach((x,i)=>render(list,x,i))
+  if('IntersectionObserver' in window)say('status','已排出 '+r.items.length+' 則，點「展開摘要」閱讀內文。')
+ }catch(e){if(id===run)say('status',e.status===422?'會話碼格式不符，請按「停止記錄」後重新加入。':e.message,true)}
+ finally{if(id===run){list.removeAttribute('aria-busy');el('reload').disabled=false}}
+}
+const pct=x=>(x*100).toFixed(1)+'%'
+async function stats(){
+ el('reload-stats').disabled=true;say('stats-status','正在讀取統計…')
+ try{
+  const rows=await request('/discover/stats'),by=Object.fromEntries(rows.map(r=>[r.arm,r]))
+  const table=document.createElement('table')
+  add(table,'caption','依組別彙整，只計已曝光的版位')
+  const head=add(add(table,'thead'),'tr')
+  for(const name of ['組別','會話','曝光','點擊','點擊率'])add(head,'th',name).scope='col'
+  const tbody=add(table,'tbody')
+  for(const arm of ['A','B']){
+   const r=by[arm],tr=add(tbody,'tr')
+   add(tr,'th',arm+' 組').scope='row'
+   for(const v of r?[r.sessions,r.impressions,r.clicks,pct(r.ctr)]:[0,0,0,'—'])add(tr,'td',String(v))
+  }
+  el('stats').replaceChildren(table)
+  const explore=by.B?by.B.exploration:0
+  say('stats-status',rows.length?'B 組含 '+explore+' 次探索格曝光。':'尚無曝光紀錄。')
+ }catch(e){say('stats-status','無法取得統計：'+e.message,true)}
+ finally{el('reload-stats').disabled=false}
+}
+</script></body></html>

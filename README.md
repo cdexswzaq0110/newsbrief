@@ -190,6 +190,78 @@ flowchart LR
 
 它也說明了為什麼要做第二版：資料只到 2026 年 5 月，搜「OpenAI 退役 GPT-5.6」，第一名是 2008 年的球員退役。補上當天的官方公告，同一個模型就找得到。**先補資料，再換模型。**[當時的實驗](docs/從零到面試.md#experiment)
 
+## 新聞推薦實驗（本機）
+
+先在專案根目錄準備好上文的 Python 環境及 `.runtime/releases/v1`。使用既有模型與新聞庫，不需付費 API 或雲端服務。以下指令用 Windows PowerShell；在 Linux / WSL 啟用虛擬環境後，將執行檔換成 `python`，環境變數用 `export`。
+
+```powershell
+# Windows PowerShell
+$env:HF_HUB_OFFLINE = '1'
+.\.venv\Scripts\python.exe -m uvicorn newsbrief.api:app --host 127.0.0.1 --port 8000
+```
+
+### 1　延伸閱讀
+
+開啟 [舊聞背景](http://127.0.0.1:8000/archive)，選「花蓮地震範例」再按「以此標題延伸閱讀」。也可以先查背景，再從一篇舊報導旁按「延伸閱讀」。網頁在記憶體保留最近點開的 100 個原文 ID，換版本清空。沒有建立讀者帳號。
+
+`POST /recommend` 採 JSON。可傳 `{"title":"花蓮外海地震","limit":5}` 或 `{"article_id":8200,"exclude_ids":[8100]}`。標題去空白後 1–300 字，和非負整數 ID 擇一。limit 預設 5、範圍 1–10，exclude_ids 最多 100 個非負整數。200 回傳 version 與 items，各含 id、title、date、reason。無結果回空陣列，查無文章回 404，格式錯誤回 422。此本機服務未做登入或限流，請勿對外開放。
+
+標題用台北當日，文章用發布日。只找早於該日的文章，也只用當時的語料計算 BM25 詞頻。BGE 與 BM25 用加權 RRF 融合，再按時間加權。最多取 50 篇，沿用相似度門檻。先排除同名與已讀，再按正規化標題與文件向量去重。MMR 預設 λ=1，保留相關性順序。
+
+[完整回測](results/recommend.json) 用 2021 年前 403 題選參數，之後的 223 題作固定回放。編輯的相關連結只用於評估。下表為前 10 篇，和頁面預設前 5 篇分開統計。
+
+| 方法 | Recall@10 | nDCG@10 |
+|---|---:|---:|
+| BM25（有命中詞） | 39.73% | 0.35474 |
+| BGE | 38.89% | 0.35001 |
+| 混合 | 41.32% | 0.37600 |
+| 混合加時間（30 天） | 42.40% | 0.42024 |
+| 再去重（0.95，預設） | 42.40% | 0.42024 |
+| 再用 MMR（λ=0.9） | 42.40% | 0.42007 |
+
+相同題目、30 天時間尺度下，拿掉相似度門檻後 Recall@10 是 49.62%，再改為 365 天是 51.62%。365 天保留門檻則為 42.83%。門檻會減少候選，預設平均回 7.44 篇。開發與測試答案的時間間隔中位數為 7 天和 166 天。末四分之一開發題以 90 天最佳，此為補充診斷，未據此調整預設。去重在前十篇沒有觀察到增益。MMR 的 ILD@10 由 0.35363 增至 0.35489（205 張清單至少兩篇），nDCG 略降。這組數據不足以判斷讀者的選擇。
+
+### 2–4　閱讀歷程、雙塔與本機分流
+
+[閱讀實驗](http://127.0.0.1:8000/discover) 需要主動加入。點開一則摘要再重排名單，確認已讀消失。伺服器使用本機 SQLite 保存隨機工作階段碼、文章 ID、版位、組別及時間。停止記錄會清除分頁代碼，既有資料保留在 `NEWS_RUNTIME/discovery/<版本>/events.sqlite`。請只在可信任的本機環境使用，沒有跨裝置識別或正式流量。
+
+- A 組將最近五次點擊依先後順序加權，按內容相似度排序。初次瀏覽先列近期報導。
+- B 組在有歷史時加入共同閱讀（User CF、Item CF、TruncatedSVD）和可用的雙塔分數。共同閱讀快照最長 30 秒，可能包含 A 組互動。沒有歷史也能探索。滿十篇且還有其他候選時，最後一格從最近 30 篇未讀文章中以 Thompson Sampling 選取。Beta(1,1) 先驗只計實際探索格的曝光與點擊。
+- 每次請求的 session 是 32 字元小寫十六進位隨機碼。POST /discover/feed 取得 arm、mode、items 與各版位 ticket。POST /discover/event 提交 session、ticket、kind（impression 或 click）。前景可見至少一半達一秒才送曝光，點開摘要會補記曝光，重送同張票不重複計數。GET /discover/stats 回報各組曝光、點擊、會話數、CTR、探索曝光。分組單位是工作階段，CTR 是點擊數除以曝光數。同一工作階段的曝光彼此相關，B 組同時改變排序與探索，不能把 CTR 差異歸因於單一模型。
+- 模型取自當前版本的本機目錄。未訓練時仍可使用內容和協同分數。若要試用模擬雙塔，先停止原服務，再執行下列步驟。FAISS 是選用套件，沒有時自動改用 NumPy 精確搜尋。
+
+```powershell
+# Windows PowerShell，已安裝 FAISS 可略過第一行
+.\.venv\Scripts\python.exe -m pip install faiss-cpu==1.10.0
+.\.venv\Scripts\python.exe -m evaluation.reading demo
+$env:NEWS_DEMO_TOWER = '1'
+.\.venv\Scripts\python.exe -m evaluation.reading benchmark
+.\.venv\Scripts\python.exe -m uvicorn newsbrief.api:app --host 127.0.0.1 --port 8000
+```
+
+雙塔分別將工作階段向量與文件向量線性投影至 64 維，以批內負樣本訓練。FAISS IndexFlatIP 在單位向量上檢索前 100 名。[模擬報告](results/reading-demo.json) 使用 seed 42，均勻抽一個類別，再從該類別不放回抽六篇。320 組訓練、80 組留出。每題給前五篇，猜第六篇是否出現在前十名。
+
+| 模擬對照 | Hit@10 理論期望 | 80 題期望命中數 | 計算方式 |
+|---|---:|---:|---|
+| 全庫隨機 | 0.115% | 0.09 題 | 排除已讀五篇後，10 ÷ (8,700 − 5) |
+| 已知分類的期望上限 | 1.636% | 1.31 題 | 對八個類別分別算 10 ÷ (該類篇數 − 5)，再取平均 |
+
+雙塔與混合各命中 1/80，未在訓練中互動過的目標命中 1/56。即使知道抽中的類別，剩餘每篇被抽到的機率也相同。上限指這種抽樣下的長期期望，單次 80 題可能命中更多。序列沒有時間順序，這份模擬只驗證流程，不能據此選模型或推論讀者成效。
+
+```powershell
+# Windows PowerShell，以下為各自獨立的操作
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m evaluation.eval_recommend
+.\.venv\Scripts\python.exe -m evaluation.reading append --file article.json
+$env:NEWS_DEMO_TOWER = '0'
+.\.venv\Scripts\python.exe -m evaluation.reading train
+```
+
+- 回測讀取 NEWS_BUNDLE，預設 .runtime/releases/v1，報告寫入 NEWS_RESULTS 或 .runtime/evaluations 的新目錄。benchmark 在暫存事件庫執行 100 次模擬呼叫，不污染現有統計。
+- append 讀取自行準備的 UTF-8 JSON，如 `{"title":"測試快訊","body":"本機測試內文"}`，只新增到閱讀實驗。標題不可重複，下一次請求更新向量與雙塔索引，不改歷史庫。請把示範稿放在獨立 NEWS_RUNTIME。
+- train 使用本機點擊，至少五個各有兩次點擊的工作階段。依最後點擊時間切分，訓練需要至少兩種目標，留出需要有未讀目標。離線全庫診斷未還原每次展示當下的候選。模型和報告以時間戳分版本保存，重啟才載入最新版本。demo 與 train 的模型分開存放，切換模式時應隔離統計資料。
+- 這是單機原型。未實作正式推播、付費服務、雲端部署或大型串流系統。只要不加入閱讀實驗，原本的查證和舊聞功能不依賴它的事件庫。
+
 ## 還做不到的
 
 - 只收 AI 領域的官方公告，其他領域都會回答證據不足。

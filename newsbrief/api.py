@@ -9,18 +9,20 @@ from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from threading import Event, Lock, Thread
-from typing import Literal
+from typing import Annotated, Literal
 
 import duckdb
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from .config import CLAIM_MODEL, MULTILINGUAL_MODEL, RUNTIME
 from .dashboard import summary
+from .discovery import ReadingRoom, router as discovery_router
 from .feeds import read_cache, refresh, SOURCES
 from .ledger import Ledger
 from .pipeline import NewsBrief
+from .recommend import recommend
 
 LOG = RUNTIME / "desk.duckdb"
 BUNDLE = Path(os.getenv("NEWS_BUNDLE", RUNTIME / "releases/v1"))
@@ -54,6 +56,18 @@ def open_fact_desk():
 @asynccontextmanager
 async def lifespan(app):
     app.state.model = NewsBrief(bundle=BUNDLE)
+
+    # 舊聞與查證使用者不必載入閱讀實驗的模型或建立事件庫。
+    init_lock = Lock()
+
+    def reading_room():
+        with init_lock:
+            if app.state.discovery is None:
+                app.state.discovery = ReadingRoom(app.state.model.retriever, RUNTIME / "discovery" / BUNDLE.name)
+            return app.state.discovery
+
+    app.state.discovery = None
+    app.state.reading_room = reading_room
     RUNTIME.mkdir(parents=True, exist_ok=True)
     app.state.ledger = Ledger()
     app.state.facts = open_fact_desk()
@@ -75,6 +89,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="NewsBrief", lifespan=lifespan)
+app.include_router(discovery_router)
 
 
 class Query(BaseModel):
@@ -87,6 +102,27 @@ class Query(BaseModel):
         if not text.strip():
             raise ValueError("請輸入新聞線索")
         return text.strip()
+
+
+ArticleId = Annotated[int, Field(strict=True, ge=0)]
+
+
+class Recommendation(BaseModel):
+    article_id: ArticleId | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=300)
+    limit: int = Field(default=5, strict=True, ge=1, le=10)
+    exclude_ids: list[ArticleId] = Field(default_factory=list, max_length=100)
+
+    @field_validator("title", mode="before")
+    @classmethod
+    def trim(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @model_validator(mode="after")
+    def one_source(self):
+        if (self.article_id is None) == (self.title is None):
+            raise ValueError("請指定一篇文章或輸入標題")
+        return self
 
 
 class Feedback(BaseModel):
@@ -203,6 +239,15 @@ def brief(query: Query):
                        [result["request_id"], BUNDLE.name, result["desks"][0]["name"], result["seconds"] * 1000,
                         max(scores, default=None), len(result["points"])])
         return result
+
+
+@app.post("/recommend")
+def related(query: Recommendation):
+    r = app.state.model.retriever
+    if query.article_id is not None and query.article_id >= len(r.articles):
+        raise HTTPException(404, "找不到指定文章")
+    with lock:
+        return {"items": recommend(r, **query.model_dump()), "version": BUNDLE.name}
 
 
 @app.post("/feedback")

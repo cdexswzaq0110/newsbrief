@@ -47,6 +47,15 @@ def tokenize(text):
     return tokens
 
 
+def past_bm25(query_counts, lengths):
+    """只用當時可見的文章算詞頻、文件頻率和平均長度。"""
+    n = len(lengths)
+    df = (query_counts > 0).sum(axis=0)
+    idf = np.log(1 + (n - df + 0.5) / (df + 0.5))
+    norm = 1.2 * (0.25 + 0.75 * lengths / lengths.mean())
+    return (idf * query_counts * 2.2 / (query_counts + norm[:, None])).sum(axis=1)
+
+
 class BM25:
     def __init__(self, docs, k1=1.2, b=0.75):
         self.cv = CountVectorizer(analyzer=tokenize, dtype=np.float32)
@@ -137,6 +146,12 @@ class Retriever:
         v = self.embedder.encode(self._docs)
         np.save(path, v)
         return v
+
+    @cached_property
+    def word_counts(self):
+        """推薦回溯指定日期時才需要原始詞頻，按查詢詞取欄。"""
+        counts = self.bm25.cv.transform(self._docs).tocsc()
+        return counts, np.asarray(counts.sum(axis=1)).ravel()
 
     def signals(self, query, before, query_vector=None, exclude=None):
         """回傳可檢索文章的位置與兩種分數。只看 before 當天或更早的文章，避免偷看未來。"""

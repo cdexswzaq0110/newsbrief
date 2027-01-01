@@ -9,18 +9,9 @@ import numpy as np
 from newsbrief.judge import ClaimModel
 from newsbrief.release import load_bundle, file_hash
 from newsbrief.config import TEST_FROM, SEED
-from newsbrief.retrieve import rank, top_k
+from newsbrief.retrieve import past_bm25, rank, top_k
 from .eval_claims import decide, measure
 from .eval_retrieve import load_questions, metrics, bootstrap_diff
-
-
-def past_bm25(query_counts, lengths):
-    """只用當時可見的文章算詞頻、文件頻率和平均長度。"""
-    n = len(lengths)
-    df = (query_counts > 0).sum(axis=0)
-    idf = np.log(1 + (n - df + 0.5) / (df + 0.5))
-    norm = 1.2 * (0.25 + 0.75 * lengths / lengths.mean())
-    return (idf * query_counts * 2.2 / (query_counts + norm[:, None])).sum(axis=1)
 
 
 def check_claims(folder):
